@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500..800&family=Noto+Naskh+Arabic:wght@500;700&family=Noto+Sans+Gurmukhi:wght@500;800&family=Noto+Sans+SC:wght@500;800&family=Noto+Sans+Tamil:wght@500;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --ink:#1d3557; --mute:#48627f; --sky:#dceefb; --sky2:#c3e0f7; --blue:#94c9f2; --deep:#2f6fa8; --pink:#ffbdb8; --rose:#a83b46; --sun:#ffe28a; --edge:#b5d5ee; --card:#fff;
+  --ink:#1d3557; --mute:#48627f; --sky:#dceefb; --sky2:#c3e0f7; --blue:#94c9f2; --deep:#2f6fa8; --pink:#ffbdb8; --rose:#a83b46; --sun:#ffd84d; --grass:#7fd46c; --dirt:#c8966a; --bevel:inset -4px -4px 0 #1d355726,inset 4px 4px 0 #ffffffa6; --edge:#b5d5ee; --card:#fff;
   --font:"Baloo 2","Noto Sans Tamil","Noto Sans SC","Noto Sans Gurmukhi","Noto Naskh Arabic","Microsoft YaHei",Nirmala UI,system-ui,sans-serif;
 }
 *{box-sizing:border-box;margin:0}
@@ -23,19 +23,14 @@ button{cursor:pointer;border:0}
 
 /* ---------- Tetapan ---------- */
 #setup{min-height:100%;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}
-.hero{position:sticky;top:0;height:100vh;display:flex;align-items:center;justify-content:center;gap:4%;overflow:hidden;direction:ltr;background:linear-gradient(#a9d5f5,#dceefb)}
-symbol{overflow:visible}
-.cloud{overflow:visible;position:absolute;fill:#fff;width:15rem;opacity:.85}
-.cloud.a{top:9%;left:-3rem}.cloud.b{top:20%;right:-4rem;width:19rem}.cloud.c{bottom:7%;left:12%;width:22rem}
-.half{position:relative;width:38%;max-width:15rem;text-align:center;display:flex;flex-direction:column;align-items:center}
-.half.t{transform:rotate(-7deg) translateY(-1.5rem)}.half.f{transform:rotate(7deg) translateY(1.5rem)}
-.half .face{width:100%;aspect-ratio:1;border-radius:50%;border:.6rem solid #fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:.6rem;position:relative;z-index:1}
-.half.t .face{background:var(--blue)}.half.f .face{background:var(--pink)}
-.half::after{content:"";width:16%;height:6.5rem;margin-top:-.5rem;background:#fff;border-radius:0 0 2rem 2rem}
-.half svg{width:42%;height:auto}
-.half b{font-size:clamp(1.15rem,2.1vw,2rem);font-weight:800;line-height:1.25;overflow-wrap:anywhere}
+.hero{position:sticky;top:0;height:100vh;overflow:hidden;direction:ltr;background:linear-gradient(#8ed0ff,#d8f1ff)}
+.hero canvas{position:absolute}
+#scene,#kids{inset:0;width:100%;height:100%}
+.cloud{animation:drift 9s ease-in-out infinite alternate}
+.cloud.a{top:5%;left:3%}.cloud.b{top:11%;right:2%;animation-duration:12s}.cloud.c{bottom:4%;left:5%;animation-duration:14s}
+@keyframes drift{to{transform:translateX(26px)}}
 .panel{padding:clamp(1.2rem,3.5vw,3rem);max-width:48rem;width:100%}
-h1{font-size:clamp(2.1rem,4.2vw,3.5rem);font-weight:800;line-height:1.12;text-wrap:balance}
+h1{font-size:clamp(2.1rem,4.2vw,3.5rem);font-weight:800;line-height:1.12;text-wrap:balance;text-shadow:3px 3px 0 #a9d5f5}
 :lang(ms-Arab) h1,:lang(ar) h1,:lang(ta) h1,:lang(pa) h1{line-height:1.45}
 .lead{color:var(--mute);font-size:1.15rem;margin:.4rem 0 1.4rem;max-width:38rem}
 fieldset{border:0;padding:0;margin:0 0 1.25rem;min-width:0}
@@ -43,53 +38,56 @@ legend,.lab{font-weight:700;margin-bottom:.4rem;padding:0;display:block}
 .chips{display:flex;flex-wrap:wrap;gap:.5rem}
 .chips label{position:relative;cursor:pointer}
 .chips input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
-.chips span{display:block;padding:.45rem 1.05rem;background:var(--card);border:2px solid var(--edge);border-radius:14px;font-weight:600;line-height:1.55}
-.chips input:hover+span{border-color:var(--deep)}
-.chips input:checked+span{background:var(--deep);border-color:var(--deep);color:#fff}
+.chips span{display:block;padding:.45rem 1.05rem;background:var(--card);border:0;box-shadow:var(--bevel),0 0 0 2px var(--edge);border-radius:3px;font-weight:600;line-height:1.55}
+.chips input:hover+span{background:#fff6d6}
+.chips input:checked+span{background:var(--deep);color:#fff;box-shadow:inset -4px -4px 0 #0003,inset 4px 4px 0 #ffffff4d,0 0 0 2px #24588a}
 .chips input:focus-visible+span{outline:4px solid var(--deep);outline-offset:3px}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:0 1.5rem}
 .hint{font-size:.98rem;color:var(--mute);margin-top:.4rem}
-.warn{background:#fff3c9;color:#5a4300;padding:.6rem .9rem;border-radius:14px;margin-top:.6rem;font-size:.98rem}
+.warn{background:#fff3c9;color:#5a4300;padding:.6rem .9rem;border-radius:3px;margin-top:.6rem;font-size:.98rem}
 input[type=range]{width:100%;max-width:20rem;accent-color:var(--deep);height:2rem}
-.btn{background:var(--card);border:2px solid var(--deep);border-radius:14px;padding:.5rem 1.15rem;font-weight:700;color:#24588a}
+.btn{background:var(--card);border:0;box-shadow:var(--bevel),0 0 0 2px var(--deep);border-radius:3px;padding:.5rem 1.15rem;font-weight:700;color:#24588a}
 .btn:hover{background:var(--sky2)}
-.btn.go{background:var(--sun);border-color:var(--sun);color:var(--ink);font-size:1.45rem;font-weight:800;padding:.75rem 2.2rem;width:100%}
-.btn.go:hover{background:#ffd75e;border-color:#ffd75e}
+.btn:active,.bar button:active{transform:translateY(3px)}
+.btn.go{background:var(--sun);box-shadow:inset -6px -6px 0 #d99a00a6,inset 6px 6px 0 #fff6,0 0 0 3px #b57f00;color:var(--ink);font-size:1.45rem;font-weight:800;padding:.75rem 2.2rem;width:100%}
+.btn.go:hover{background:#ffe27a}
 .own{border-top:2px solid var(--edge);margin-top:1.6rem;padding-top:1.2rem}
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:.45rem;margin-bottom:.45rem}
-.row input,.row select{background:var(--card);border:2px solid var(--edge);border-radius:14px;padding:.45rem .8rem;min-width:0}
+.row input,.row select{background:var(--card);border:2px solid var(--edge);border-radius:3px;padding:.45rem .8rem;min-width:0}
 .acts{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.8rem}
-dialog{margin:auto;border:0;border-radius:22px;padding:1.6rem;max-width:min(32rem,calc(100vw - 2rem));background:#fff;color:var(--ink)}
+dialog{margin:auto;border:0;border-radius:4px;box-shadow:0 0 0 6px var(--deep);padding:1.6rem;max-width:min(32rem,calc(100vw - 2rem));background:#fff;color:var(--ink)}
 dialog::backdrop{background:#1d355780}
 dialog p{font-size:1.15rem}
 
 /* ---------- Permainan ---------- */
-#game{height:100vh;height:100dvh;display:grid;grid-template-rows:auto auto minmax(0,1fr);background:var(--sky)}
+#game{height:100vh;height:100dvh;display:grid;grid-template-rows:auto auto minmax(0,1fr);background:linear-gradient(var(--grass) 0 0) bottom/100% 1.5rem no-repeat,linear-gradient(var(--dirt) 0 0) bottom/100% 0 no-repeat,linear-gradient(#a8dbff,#e2f5ff)}
 .bar{display:flex;flex-wrap:wrap;gap:.4rem .9rem;align-items:center;padding:.6rem 1rem;font-weight:700}
 .bar .sp{flex:1}
-.bar button{background:#fff;color:#24588a;border-radius:12px;padding:.35rem .9rem;font-weight:700}
+.bar button{background:#fff;color:#24588a;border-radius:3px;box-shadow:var(--bevel);padding:.4rem .95rem;font-weight:700}
 .bar button:hover{background:var(--sky2)}
-.team.on{background:var(--sun);border-radius:12px;padding:.15rem .8rem}
+.team.on{background:var(--sun);border-radius:3px;box-shadow:var(--bevel);padding:.2rem .9rem}
 .ask{text-align:center;padding:.3rem clamp(1rem,5vw,5rem) .8rem;min-height:9.5rem;display:flex;flex-direction:column;justify-content:center;align-items:center}
 #q{font-size:clamp(1.55rem,3.9vw,3.6rem);font-weight:800;line-height:1.25;text-wrap:balance}
 :lang(ms-Arab) #q,:lang(ar) #q,:lang(ta) #q,:lang(pa) #q{line-height:1.6}
 #fb{font-size:clamp(1.15rem,2vw,1.8rem);font-weight:700;color:#24588a;min-height:1.8em}
-.time{height:12px;margin:0 1rem .8rem;border-radius:9px;background:#fff;direction:ltr;overflow:hidden}
-.time i{display:block;height:100%;background:var(--deep);transform-origin:left}
-.arena{position:relative;direction:ltr;display:grid;grid-template-columns:1fr 1fr;overflow:hidden;margin:0 1rem 1rem;border-radius:26px;background:#fff}
-.arena video{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;transform:scaleX(-1)}
+.time{height:18px;margin:0 1rem .8rem;border:3px solid #fff;background:#fff;direction:ltr;overflow:hidden}
+.time i{display:block;height:100%;background:linear-gradient(#ffffff59 0 5px,#0000 5px),#3f9be6;transform-origin:left}
+.arena{position:relative;direction:ltr;display:grid;grid-template-columns:1fr 1fr;overflow:hidden;margin:0 1rem 1rem;border:8px solid #fff;box-shadow:0 0 0 3px var(--deep);background:#fff}
+.arena video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
 .zone{position:relative;background:none;color:var(--ink);overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:1rem 1rem 1.6rem;transition:opacity .25s}
-.zone::before{content:"";position:absolute;inset:0;background:var(--c);opacity:var(--o,1)}
-.cam .zone{--o:.35}
+.zone::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,#ffffff40 0 4px,#0000 4px 64px),repeating-linear-gradient(#ffffff40 0 4px,#0000 4px 64px),var(--c)}
+/* Video kamera dibiarkan jernih: tiada lapisan warna di atasnya */
+.cam .zone::before{background:none;border:10px solid var(--c)}
+#res{position:absolute;top:1rem;left:50%;transform:translateX(-50%);z-index:2;background:#fff;padding:.1rem .7rem;font-size:.85rem;font-weight:700}
 .zone.t{--c:var(--blue);border-right:4px solid #fff}
 .zone.f{--c:var(--pink);border-left:4px solid #fff}
-.zone .fill{position:absolute;inset:auto 0 0;height:100%;background:var(--c);transform:scaleY(0);transform-origin:bottom;opacity:.92}
-.zone .tag{position:relative;background:#fff;border-radius:22px;padding:.5rem 1.5rem;display:flex;align-items:center;gap:.8rem;max-width:100%}
+.zone .fill{position:absolute;top:10px;bottom:10px;width:clamp(1.3rem,2.6vw,2.4rem);clip-path:inset(100% 0 0);background:repeating-linear-gradient(#ffffff8c 0 5px,#0000 5px 26px,#1d355766 26px 30px),var(--m)}
+.zone.t .fill{left:10px;--m:#3f9be6}.zone.f .fill{right:10px;--m:#ff6f86}
+.zone .tag{position:relative;background:#fff;border-radius:3px;box-shadow:var(--bevel),0 0 0 3px var(--ink);padding:.5rem 1.5rem;display:flex;align-items:center;gap:.8rem;max-width:100%}
 .zone svg{width:clamp(1.8rem,4.5vw,4rem);height:auto;flex:none}
 .zone b{font-size:clamp(1.35rem,4.2vw,3.8rem);font-weight:800;line-height:1.35}
 :lang(ta) .zone b{font-size:clamp(1.15rem,3.3vw,3rem)}
 .t svg{color:var(--deep)}.f svg{color:var(--rose)}
-.half svg{color:#fff}.half.t svg{color:#1f5688}.half.f svg{color:var(--rose)}
 .zone.right::after{content:"";position:absolute;inset:0;border:12px solid var(--sun)}
 .zone.dim{opacity:.3}
 .over{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:#dceefbe0;font-size:clamp(3rem,12vw,9rem);font-weight:800;line-height:1.3;z-index:3}
@@ -98,24 +96,23 @@ dialog p{font-size:1.15rem}
 #end{min-height:100%;padding:clamp(1.2rem,5vw,4rem);max-width:60rem;margin:auto}
 .big{font-size:clamp(3.4rem,11vw,8rem);font-weight:800;line-height:1.15;color:var(--deep);font-variant-numeric:tabular-nums}
 .teams{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
-.teams div{background:#fff;border-radius:22px;padding:1rem 1.4rem;font-weight:700}
+.teams div{background:#fff;border-radius:3px;box-shadow:var(--bevel),0 0 0 3px var(--edge);padding:1rem 1.4rem;font-weight:700}
 #end h2{font-size:1.5rem;margin:1.6rem 0 .5rem}
 #end ol{padding-inline-start:1.6rem}
 #end li{padding:.5rem 0;border-bottom:2px solid var(--edge);font-size:1.15rem}
 #end li b{color:#24588a;margin-inline-start:.5rem}
 #end li b.n{color:var(--rose)}
-#toast{position:fixed;inset:auto 1rem 1.2rem;margin:auto;max-width:34rem;background:var(--ink);color:#fff;padding:.8rem 1.2rem;border-radius:16px;text-align:center;z-index:9}
+#toast{position:fixed;inset:auto 1rem 1.2rem;margin:auto;max-width:34rem;background:var(--ink);color:#fff;padding:.8rem 1.2rem;border-radius:3px;text-align:center;z-index:9}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:8}
 @media(max-width:820px){
   #setup{grid-template-columns:1fr}
-  .hero{position:relative;height:13.5rem;padding-top:1.5rem}
-  .half{width:8.6rem}.half .face{border-width:.4rem}.half::after{height:2.6rem}
-  .cloud{width:8rem}.cloud.b{width:10rem}.cloud.c{width:11rem}
+  .hero{position:relative;height:19rem}
   .pair{grid-template-columns:1fr}
   .bar{font-size:.92rem;gap:.35rem .5rem;padding:.5rem}.bar button{padding:.3rem .65rem}
   .time{margin-inline:.5rem}.arena{margin:0 .5rem .5rem}
   .zone{padding:.6rem .5rem 1rem}.zone .tag{padding:.35rem .8rem;gap:.45rem}
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -123,14 +120,12 @@ dialog p{font-size:1.15rem}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="yes" viewBox="0 0 24 24"><path d="M4 13l5.5 5.5L20 6.5" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="no" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="cl" viewBox="0 0 120 60"><path d="M26 56a18 18 0 0 1-2-36 26 26 0 0 1 48-8 20 20 0 0 1 28 14 15 15 0 0 1-4 30z"/></symbol>
 </svg>
 
 <main id="setup">
-  <div class="hero" aria-hidden="true">
-    <svg class="cloud a" viewBox="0 0 120 60"><use href="#cl"/></svg><svg class="cloud b" viewBox="0 0 120 60"><use href="#cl"/></svg><svg class="cloud c" viewBox="0 0 120 60"><use href="#cl"/></svg>
-    <div class="half t"><div class="face"><svg viewBox="0 0 24 24"><use href="#yes"/></svg><b data-t="yes"></b></div></div>
-    <div class="half f"><div class="face"><svg viewBox="0 0 24 24"><use href="#no"/></svg><b data-t="no"></b></div></div>
+  <div class="hero" id="hero" aria-hidden="true">
+    <canvas class="cloud a"></canvas><canvas class="cloud b"></canvas><canvas class="cloud c"></canvas>
+    <canvas id="scene"></canvas><canvas id="kids"></canvas>
   </div>
   <div class="panel">
     <h1 data-t="title"></h1>
@@ -181,6 +176,7 @@ dialog p{font-size:1.15rem}
     <video id="vid" playsinline muted hidden></video>
     <button class="zone t" id="zT"><span class="fill"></span><span class="tag"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#yes"/></svg><b data-t="yes"></b></span></button>
     <button class="zone f" id="zF"><span class="fill"></span><span class="tag"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#no"/></svg><b data-t="no"></b></span></button>
+    <span id="res" dir="ltr" hidden></span>
     <div class="over" id="over" hidden></div>
   </div>
 </main>
@@ -193,6 +189,7 @@ dialog p{font-size:1.15rem}
   <div class="acts"><button class="btn go" style="width:auto" id="again" data-t="again"></button><button class="btn" id="back" data-t="settings"></button></div>
 </main>
 <dialog id="camDlg"><p id="camMsg"></p><div class="acts"><button class="btn" id="camRetry" data-t="retry"></button><button class="btn" id="camSkip" data-t="skip"></button></div></dialog>
+<canvas id="fx" aria-hidden="true"></canvas>
 <div id="toast" role="alert" hidden></div>
 
 <script>
@@ -465,12 +462,15 @@ const cx=cv.getContext("2d",{willReadFrequently:true});
 let stream=null, prev=null;
 async function openCam(){
   if(!navigator.mediaDevices?.getUserMedia) throw new Error("no camera");
-  return navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},facingMode:"user"},audio:false});
+  return navigator.mediaDevices.getUserMedia({video:{width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30},facingMode:"user"},audio:false});
 }
 function closeCam(){ stream?.getTracks().forEach(x=>x.stop()); stream=null; prev=null; $("vid").srcObject=null }
 function motion(){
   const v=$("vid"); if(v.readyState<2) return [0,0];
-  cx.setTransform(-1,0,0,1,W,0); cx.drawImage(v,0,0,W,Hh);          // imej cermin
+  cx.setTransform(-1,0,0,1,W,0);                     // imej cermin
+  const vw=v.videoWidth, vh=v.videoHeight, k=Math.max(v.clientWidth/vw,v.clientHeight/vh)||1;   // potongan sama seperti di skrin
+  const sw=Math.min(vw,(v.clientWidth||vw)/k), sh=Math.min(vh,(v.clientHeight||vh)/k);
+  cx.drawImage(v,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,W,Hh);
   const d=cx.getImageData(0,0,W,Hh).data, now=new Uint8Array(W*Hh); let l=0,r=0;
   for(let i=0;i<now.length;i++){
     now[i]=(d[i*4]*3+d[i*4+1]*6+d[i*4+2])/10;
@@ -511,13 +511,13 @@ async function start(noCam=false){
     }
   }
   starting=false;
-  $("vid").hidden=!stream; $("arena").classList.toggle("cam",!!stream);
+  $("vid").hidden=!stream; $("res").hidden=!stream; $("res").textContent=`${$("vid").videoWidth} × ${$("vid").videoHeight}`; $("arena").classList.toggle("cam",!!stream);
   G={list,i:-1,score:[0,0],duo:S.players==="duo",miss:[],phase:"count",left:3,paused:false,m:[0,0],e:[0,0]};
   show("game"); $("q").textContent=t("title"); $("fb").textContent=""; $("tick").style.transform="scaleX(1)"; resetZones(); hud(); beep([440]);
   last=performance.now(); cancelAnimationFrame(raf); raf=requestAnimationFrame(loop);
 }
 function resetZones(){ for(const z of [$("zT"),$("zF")]) z.classList.remove("right","dim"); G.m=[0,0]; meters() }
-function meters(){ [$("zT"),$("zF")].forEach((z,i)=>z.firstElementChild.style.transform=`scaleY(${G.m[i]})`) }
+function meters(){ [$("zT"),$("zF")].forEach((z,i)=>z.firstElementChild.style.clipPath=`inset(${100-G.m[i]*100}% 0 0)`) }
 function hud(){
   $("num").textContent=`${t("q")} ${Math.max(1,G.i+1)}/${G.list.length}`;
   $("s0").textContent=G.duo?`${t("team")} 1: ${G.score[0]}`:`${t("score")}: ${G.score[0]}`;
@@ -538,7 +538,7 @@ function answer(v){
   G.m=[v===true?1:0,v===false?1:0]; meters();
   const [r,w]=q.a?["zT","zF"]:["zF","zT"]; $(r).classList.add("right"); $(w).classList.add("dim");
   $("fb").textContent=(v===null?t("late"):t(ok?"good":"bad"))+(ok?"":` ${t("ans")} ${t(q.a?"yes":"no")}`);
-  beep(ok?[523,659,784]:[294,220]); hud();
+  beep(ok?[523,659,784]:[294,220]); if(ok) burst(50); hud();
 }
 let last=0;
 function loop(now){
@@ -580,7 +580,7 @@ function finish(){
     const li=document.createElement("li"), s=document.createElement("bdi"), k=document.createElement("b");
     s.textContent=text(q); k.textContent=t(q.a?"yes":"no"); if(!q.a) k.className="n"; li.append(s," ",k); return li;
   }));
-  beep([523,659,784,1047]); scrollTo(0,0);
+  beep([523,659,784,1047]); scrollTo(0,0); burst(110);
 }
 function togglePause(){ if(!G) return; G.paused=!G.paused; prev=null; G.e=[0,0]; hud() }
 
@@ -600,6 +600,93 @@ addEventListener("keydown",e=>{
 });
 window.speechSynthesis?.getVoices();
 paint();
+
+/* =====================================================================
+   7. DUNIA VOXEL: semua blok dilukis dengan kod, tiada gambar luar.
+   ===================================================================== */
+const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+const tone = (c,k)=>"rgb("+[1,3,5].map(i=>Math.max(0,Math.min(255,parseInt(c.slice(i,i+2),16)*k|0)))+")";
+function cube(g,ox,oy,s,[x,y,z,c]){
+  const X=ox+(x-y)*s, Y=oy+(x+y)*s/2-z*s, face=(k,p)=>{ g.fillStyle=g.strokeStyle=tone(c,k); g.beginPath(); p.forEach(([a,b],i)=>g[i?"lineTo":"moveTo"](X+a*s,Y+b*s)); g.closePath(); g.fill(); g.stroke() };
+  g.lineWidth=.6;
+  face(1.08,[[0,-1],[1,-.5],[0,0],[-1,-.5]]); face(.93,[[-1,-.5],[0,0],[0,1],[-1,.5]]); face(.78,[[1,-.5],[0,0],[0,1],[1,.5]]);
+}
+const order = a => a.sort((p,q)=>p[0]+p[1]+p[2]-q[0]-q[1]-q[2]);
+function world(){
+  const m=new Map(), put=(x,y,z,c)=>m.set(x+","+y+","+z,[x,y,z,c]), N=15, rnd=(x,y)=>(x*37+y*71+x*y*13)%10;
+  const bow=["#ff9aa8","#ffc38a","#ffe681","#9fe08c","#8fcbff","#c3a8f5"];
+  for(let i=-7;i<=7;i++) for(let z=0;z<15;z++){ const r=Math.floor(Math.hypot(2*i,z)); if(r>=9&&r<15) put(i-1,-i-1,z,bow[14-r]) }
+  for(let x=0;x<N;x++) for(let y=0;y<N;y++){
+    const path=Math.abs(x-y)<=1&&x+y>12;
+    put(x,y,0,path?"#f6dfa6":["#7fd46c","#8bdc78","#74c962"][rnd(x,y)%3]);
+    put(x,y,-1,"#c8966a"); if(rnd(x,y)<8) put(x,y,-2,"#b58359"); if(rnd(x,y)<4) put(x,y,-3,"#a57550");
+    if(!path&&rnd(x,y)===9&&x>7&&y>7) put(x,y,1,["#ff9ab5","#ffe066","#ffffff"][(x+y)%3]);
+  }
+  for(let x=2;x<=6;x++) for(let y=2;y<=6;y++) for(let z=1;z<=5;z++){               // sekolah
+    const u=x===6?y:x, win=(z===3||z===4)&&(u===3||u===5)&&!(x===6&&y===6), door=z<=2&&u===4;
+    put(x,y,z,door?"#c07a4a":win?"#8fd3ff":"#fff3d6");
+  }
+  for(let x=1;x<=7;x++) for(let y=1;y<=7;y++) put(x,y,6,"#5fb0f2");
+  for(let x=2;x<=6;x++) for(let y=2;y<=6;y++) put(x,y,7,"#4a9be0");
+  for(let z=8;z<=12;z++) put(4,4,z,"#ffffff");
+  for(let k=1;k<=3;k++) for(const z of [11,12]) put(4+k,4,z,"#ffd84d");
+  const tree=(x,y)=>{ put(x,y,1,"#a8744a"); put(x,y,2,"#a8744a"); for(let a=-1;a<2;a++) for(let b=-1;b<2;b++) for(let z=3;z<5;z++) put(x+a,y+b,z,(a+b+z)%2?"#5fc27a":"#6fd08a"); put(x,y,5,"#7fdc98") };
+  tree(1,13); tree(13,1);
+  const Y=["0000000","0000010","0000110","0101100","0111000","0010000","0000000"], F=["0000000","0100010","0010100","0001000","0010100","0100010","0000000"];
+  for(let r=0;r<7;r++) for(let c=0;c<7;c++){                                      // papan betul dan salah
+    put(1+c,10,8-r,Y[r][c]==="1"?"#ffffff":"#3f9be6"); put(10,1+c,8-r,F[r][c]==="1"?"#ffffff":"#ff7f94");
+  }
+  for(const k of [2,6]){ put(k,10,1,"#a8744a"); put(10,k,1,"#a8744a") }
+  const has=(x,y,z)=>m.has(x+","+y+","+z);
+  return order([...m.values()].filter(([x,y,z])=>!(has(x+1,y,z)&&has(x,y+1,z)&&has(x,y,z+1))));
+}
+function kid(girl,wave){                                                            // satu unit = separuh blok
+  const a=[], p=(x,y,z,c)=>a.push(girl?[y,x,z,c]:[x,y,z,c]), skin=girl?"#f2c39b":"#d99a6c", top=girl?"#ff9ab5":"#ffffff", low=girl?"#6f8fe0":"#3b5fa8";
+  for(const x of [1,2]) for(const y of [0,1]){ p(x,y,0,"#33415c"); p(x,y,1,low); for(let z=2;z<5;z++) p(x,y,z,top) }
+  p(0,1,3,skin); p(0,1,4,top); for(let z=4;z<8+wave;z++) p(4,1,z,z<5?top:skin); p(3,1,4,top);
+  for(let x=0;x<4;x++) for(let y=-1;y<3;y++) for(let z=5;z<9;z++){
+    const front=y===2, eye=front&&z===7&&(x===0||x===3), face=front&&(girl?(x>0&&x<3&&z<8)||eye:z<8);
+    p(x,y,z,eye?"#26324a":front&&z===5&&(x===1||x===2)?"#e8707e":face?skin:girl?"#bfe3ff":"#3a2c28");
+  }
+  if(!girl) for(let x=0;x<4;x++) for(let y=-1;y<3;y++) p(x,y,9,"#22283a");             // songkok
+  return order(a);
+}
+const WORLD=world(), KIDS=[0,1].map(g=>[0,1].map(w=>kid(!!g,w)));
+let view=null;
+function fit(c){ const d=Math.min(devicePixelRatio||1,2), w=c.clientWidth, h=c.clientHeight; c.width=w*d; c.height=h*d; const g=c.getContext("2d"); g.setTransform(d,0,0,d,0,0); return [g,w,h] }
+function drawScene(){
+  const [g,w,h]=fit($("scene")); if(!w||!h) return;
+  const s=Math.min(w/32,h/36), ox=w/2, oy=h/2-s*1.5;
+  WORLD.forEach(c=>cube(g,ox,oy,s,c)); view={k:fit($("kids"))[0],w,h,s,ox,oy};
+  document.querySelectorAll(".cloud").forEach((c,n)=>{
+    const u=s*.8, a=[]; for(let x=0;x<7;x++) for(let y=0;y<3;y++){ a.push([x,y,0,"#ffffff"]); if(x>0&&x<6-n%2) a.push([x,y,1,"#ffffff"]); if(x>1&&x<4) a.push([x,y,2,"#ffffff"]) }
+    c.style.width=11*u+"px"; c.style.height=9*u+"px"; const [q]=fit(c); order(a).forEach(b=>cube(q,3.2*u,3.4*u,u,b));
+  });
+}
+function drawKids(now){
+  if(!view) return; const {k,w,h,s,ox,oy}=view; k.clearRect(0,0,w,h);
+  [[8.5,12.5],[12.5,8.5]].forEach(([x,y],i)=>{
+    const t=now/1000*3.2+i*1.6, up=calm?0:Math.abs(Math.sin(t))*.9;
+    KIDS[i][calm?0:Math.sin(t*2)>0?1:0].forEach(c=>cube(k,ox+(x-y)*s,oy+(x+y)*s/2-(.5+up)*s,s/2,c));
+  });
+}
+let lastKid=0;
+function idle(now){ if(!$("setup").hidden && now-lastKid>40){ drawKids(now); lastKid=now } if(!calm) requestAnimationFrame(idle) }
+new ResizeObserver(()=>{ if($("hero").clientWidth){ drawScene(); drawKids(performance.now()) } }).observe($("hero"));
+requestAnimationFrame(idle);
+
+// Konfeti blok
+let bits=[], fxOn=false;
+function burst(n){
+  if(calm) return; const W=innerWidth, H=innerHeight, col=["#ff8fa3","#ffd84d","#7fd46c","#5fb0f2","#c3a8f5","#ffffff"];
+  for(let i=0;i<n;i++) bits.push({x:W*Math.random(),y:-20-Math.random()*H*.4,vx:(Math.random()-.5)*90,vy:180+Math.random()*260,s:6+Math.random()*9,c:col[i%6]});
+  if(!fxOn){ fxOn=true; const [g]=fit($("fx")); let p=performance.now();
+    (function step(now){
+      const dt=Math.max(0,Math.min(.05,(now-p)/1000)); p=now; g.clearRect(0,0,innerWidth,innerHeight);
+      bits=bits.filter(b=>b.y<innerHeight+30); bits.forEach(b=>{ b.x+=b.vx*dt; b.y+=b.vy*dt; cube(g,b.x,b.y,b.s,[0,0,0,b.c]) });
+      if(bits.length) requestAnimationFrame(step); else fxOn=false;
+    })(p); }
+}
 </script>
 </body>
 </html>
