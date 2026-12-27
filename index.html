@@ -6,102 +6,114 @@
 <title>Betul atau Salah? | Permainan kamera PdP</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Noto+Naskh+Arabic:wght@500;700&family=Noto+Sans+Gurmukhi:wght@500;800&family=Noto+Sans+SC:wght@500;800&family=Noto+Sans+Tamil:wght@500;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500..800&family=Noto+Naskh+Arabic:wght@500;700&family=Noto+Sans+Gurmukhi:wght@500;800&family=Noto+Sans+SC:wght@500;800&family=Noto+Sans+Tamil:wght@500;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --ink:#10261d; --court:#157a52; --clay:#bf4328; --line:#fff; --mint:#e4efe8; --shuttle:#ffd23f; --mute:#4b6358;
-  --font:Archivo,"Noto Sans Tamil","Noto Sans SC","Noto Sans Gurmukhi","Noto Naskh Arabic","Microsoft YaHei",Nirmala UI,system-ui,sans-serif;
+  --ink:#1d3557; --mute:#48627f; --sky:#dceefb; --sky2:#c3e0f7; --blue:#94c9f2; --deep:#2f6fa8; --pink:#ffbdb8; --rose:#a83b46; --sun:#ffe28a; --edge:#b5d5ee; --card:#fff;
+  --font:"Baloo 2","Noto Sans Tamil","Noto Sans SC","Noto Sans Gurmukhi","Noto Naskh Arabic","Microsoft YaHei",Nirmala UI,system-ui,sans-serif;
 }
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
 html,body{height:100%}
-body{font:500 1rem/1.5 var(--font);color:var(--ink);background:var(--mint)}
-:lang(ms-Arab),:lang(ar){font-family:"Noto Naskh Arabic","Traditional Arabic",Archivo,serif;line-height:1.75}
+body{font:500 1.05rem/1.5 var(--font);color:var(--ink);background:var(--sky)}
+:lang(ms-Arab),:lang(ar){font-family:"Noto Naskh Arabic","Traditional Arabic","Baloo 2",serif;line-height:1.75}
 button,select,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0}
-:focus-visible{outline:4px solid var(--shuttle);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+:focus-visible{outline:4px solid var(--deep);outline-offset:3px}
 
 /* ---------- Tetapan ---------- */
-#setup{min-height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}
-.hero{position:sticky;top:0;height:100vh;display:grid;grid-template-columns:1fr 1fr;color:#fff;overflow:hidden;direction:ltr}
-.half{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1rem;text-align:center}
-.half.t{background:var(--court);border-right:3px solid var(--line)}
-.half.f{background:var(--clay);border-left:3px solid var(--line)}
-.half svg{width:min(46%,9rem);height:auto}
-.half b{font-size:clamp(1.3rem,2.6vw,2.4rem);font-weight:800;font-stretch:115%;line-height:1.3;margin-top:.5rem;overflow-wrap:anywhere}
-.hero::after{content:"";position:absolute;inset:1.6rem;border:5px solid var(--line);pointer-events:none}
-.panel{padding:clamp(1.2rem,3.5vw,3rem);max-width:46rem;width:100%}
-h1{font-size:clamp(2rem,4vw,3.3rem);font-weight:900;font-stretch:112%;line-height:1.12;text-wrap:balance}
+#setup{min-height:100%;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}
+.hero{position:sticky;top:0;height:100vh;display:flex;align-items:center;justify-content:center;gap:4%;overflow:hidden;direction:ltr;background:linear-gradient(#a9d5f5,#dceefb)}
+symbol{overflow:visible}
+.cloud{overflow:visible;position:absolute;fill:#fff;width:15rem;opacity:.85}
+.cloud.a{top:9%;left:-3rem}.cloud.b{top:20%;right:-4rem;width:19rem}.cloud.c{bottom:7%;left:12%;width:22rem}
+.half{position:relative;width:38%;max-width:15rem;text-align:center;display:flex;flex-direction:column;align-items:center}
+.half.t{transform:rotate(-7deg) translateY(-1.5rem)}.half.f{transform:rotate(7deg) translateY(1.5rem)}
+.half .face{width:100%;aspect-ratio:1;border-radius:50%;border:.6rem solid #fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:.6rem;position:relative;z-index:1}
+.half.t .face{background:var(--blue)}.half.f .face{background:var(--pink)}
+.half::after{content:"";width:16%;height:6.5rem;margin-top:-.5rem;background:#fff;border-radius:0 0 2rem 2rem}
+.half svg{width:42%;height:auto}
+.half b{font-size:clamp(1.15rem,2.1vw,2rem);font-weight:800;line-height:1.25;overflow-wrap:anywhere}
+.panel{padding:clamp(1.2rem,3.5vw,3rem);max-width:48rem;width:100%}
+h1{font-size:clamp(2.1rem,4.2vw,3.5rem);font-weight:800;line-height:1.12;text-wrap:balance}
 :lang(ms-Arab) h1,:lang(ar) h1,:lang(ta) h1,:lang(pa) h1{line-height:1.45}
-.lead{color:var(--mute);font-size:1.1rem;margin:.4rem 0 1.5rem;max-width:38rem}
+.lead{color:var(--mute);font-size:1.15rem;margin:.4rem 0 1.4rem;max-width:38rem}
 fieldset{border:0;padding:0;margin:0 0 1.25rem;min-width:0}
 legend,.lab{font-weight:700;margin-bottom:.4rem;padding:0;display:block}
-.chips{display:flex;flex-wrap:wrap;gap:.45rem}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem}
 .chips label{position:relative;cursor:pointer}
 .chips input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
-.chips span{display:block;padding:.5rem .95rem;background:#fff;border:2px solid #b9cdc2;border-radius:6px;font-weight:600;line-height:1.55}
-.chips input:hover+span{border-color:var(--court)}
-.chips input:checked+span{background:var(--ink);border-color:var(--ink);color:#fff}
-.chips input:focus-visible+span{outline:4px solid var(--shuttle);box-shadow:0 0 0 7px var(--ink)}
+.chips span{display:block;padding:.45rem 1.05rem;background:var(--card);border:2px solid var(--edge);border-radius:14px;font-weight:600;line-height:1.55}
+.chips input:hover+span{border-color:var(--deep)}
+.chips input:checked+span{background:var(--deep);border-color:var(--deep);color:#fff}
+.chips input:focus-visible+span{outline:4px solid var(--deep);outline-offset:3px}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:0 1.5rem}
-.hint{font-size:.92rem;color:var(--mute);margin-top:.5rem}
-.warn{background:#fff3c4;color:#4a3a00;padding:.6rem .85rem;border-radius:6px;margin-top:.6rem;font-size:.95rem}
-input[type=range]{width:100%;max-width:20rem;accent-color:var(--court);height:2rem}
-.btn{background:#fff;border:2px solid var(--ink);border-radius:6px;padding:.55rem 1.05rem;font-weight:700}
-.btn:hover{background:var(--ink);color:#fff}
-.go{background:var(--shuttle);font-size:1.35rem;font-weight:800;padding:.85rem 2.2rem;width:100%}
-.own{border-top:2px solid #b9cdc2;margin-top:1.6rem;padding-top:1.2rem}
+.hint{font-size:.98rem;color:var(--mute);margin-top:.4rem}
+.warn{background:#fff3c9;color:#5a4300;padding:.6rem .9rem;border-radius:14px;margin-top:.6rem;font-size:.98rem}
+input[type=range]{width:100%;max-width:20rem;accent-color:var(--deep);height:2rem}
+.btn{background:var(--card);border:2px solid var(--deep);border-radius:14px;padding:.5rem 1.15rem;font-weight:700;color:#24588a}
+.btn:hover{background:var(--sky2)}
+.btn.go{background:var(--sun);border-color:var(--sun);color:var(--ink);font-size:1.45rem;font-weight:800;padding:.75rem 2.2rem;width:100%}
+.btn.go:hover{background:#ffd75e;border-color:#ffd75e}
+.own{border-top:2px solid var(--edge);margin-top:1.6rem;padding-top:1.2rem}
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:.45rem;margin-bottom:.45rem}
-.row input,.row select{background:#fff;border:2px solid #b9cdc2;border-radius:6px;padding:.5rem .7rem;min-width:0}
-.acts{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem}
+.row input,.row select{background:var(--card);border:2px solid var(--edge);border-radius:14px;padding:.45rem .8rem;min-width:0}
+.acts{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.8rem}
+dialog{margin:auto;border:0;border-radius:22px;padding:1.6rem;max-width:min(32rem,calc(100vw - 2rem));background:#fff;color:var(--ink)}
+dialog::backdrop{background:#1d355780}
+dialog p{font-size:1.15rem}
 
 /* ---------- Permainan ---------- */
-#game{height:100vh;height:100dvh;display:grid;grid-template-rows:auto auto minmax(0,1fr);background:var(--ink);color:#fff}
-.bar{display:flex;flex-wrap:wrap;gap:.4rem 1.3rem;align-items:center;padding:.6rem 1rem;font-weight:700}
+#game{height:100vh;height:100dvh;display:grid;grid-template-rows:auto auto minmax(0,1fr);background:var(--sky)}
+.bar{display:flex;flex-wrap:wrap;gap:.4rem .9rem;align-items:center;padding:.6rem 1rem;font-weight:700}
 .bar .sp{flex:1}
-.bar button{background:#ffffff1f;color:#fff;border-radius:6px;padding:.4rem .85rem;font-weight:700}
-.bar button:hover{background:#ffffff40}
-.team.on{background:var(--shuttle);color:var(--ink);border-radius:6px;padding:.15rem .7rem}
-.ask{text-align:center;padding:.4rem clamp(1rem,5vw,5rem) 1rem;min-height:9.5rem;display:flex;flex-direction:column;justify-content:center;align-items:center}
-#q{font-size:clamp(1.45rem,3.7vw,3.4rem);font-weight:800;line-height:1.3;text-wrap:balance}
+.bar button{background:#fff;color:#24588a;border-radius:12px;padding:.35rem .9rem;font-weight:700}
+.bar button:hover{background:var(--sky2)}
+.team.on{background:var(--sun);border-radius:12px;padding:.15rem .8rem}
+.ask{text-align:center;padding:.3rem clamp(1rem,5vw,5rem) .8rem;min-height:9.5rem;display:flex;flex-direction:column;justify-content:center;align-items:center}
+#q{font-size:clamp(1.55rem,3.9vw,3.6rem);font-weight:800;line-height:1.25;text-wrap:balance}
 :lang(ms-Arab) #q,:lang(ar) #q,:lang(ta) #q,:lang(pa) #q{line-height:1.6}
-#fb{font-size:clamp(1.1rem,2vw,1.7rem);font-weight:700;color:var(--shuttle);min-height:1.8em}
-.time{height:8px;width:100%;background:#ffffff26;direction:ltr}
-.time i{display:block;height:100%;background:var(--shuttle);transform-origin:left}
-.arena{position:relative;direction:ltr;display:grid;grid-template-columns:1fr 1fr;overflow:hidden}
+#fb{font-size:clamp(1.15rem,2vw,1.8rem);font-weight:700;color:#24588a;min-height:1.8em}
+.time{height:12px;margin:0 1rem .8rem;border-radius:9px;background:#fff;direction:ltr;overflow:hidden}
+.time i{display:block;height:100%;background:var(--deep);transform-origin:left}
+.arena{position:relative;direction:ltr;display:grid;grid-template-columns:1fr 1fr;overflow:hidden;margin:0 1rem 1rem;border-radius:26px;background:#fff}
 .arena video{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;transform:scaleX(-1)}
-.zone{position:relative;background:none;color:#fff;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:1rem 1rem 2.2rem;transition:opacity .25s}
+.zone{position:relative;background:none;color:var(--ink);overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:1rem 1rem 1.6rem;transition:opacity .25s}
 .zone::before{content:"";position:absolute;inset:0;background:var(--c);opacity:var(--o,1)}
-.cam .zone{--o:.45}
-.zone.t{--c:var(--court);border-right:3px solid #fff}
-.zone.f{--c:var(--clay);border-left:3px solid #fff}
-.zone .fill{position:absolute;inset:auto 0 0;height:100%;background:var(--c);transform:scaleY(0);transform-origin:bottom;border-top:6px solid var(--shuttle)}
-.zone svg{width:clamp(3.5rem,9vw,8rem);height:auto}
-.zone svg,.zone b{position:relative;filter:drop-shadow(0 2px 5px #0009)}
-.zone b{font-size:clamp(1.6rem,4.8vw,4.4rem);font-weight:900;font-stretch:115%;line-height:1.4}
-:lang(ta) .zone b{font-size:clamp(1.3rem,3.6vw,3.2rem)}
-.zone.right{box-shadow:inset 0 0 0 12px var(--shuttle)}
-.zone.right::after{content:"";position:absolute;inset:0;border:12px solid var(--shuttle)}
+.cam .zone{--o:.35}
+.zone.t{--c:var(--blue);border-right:4px solid #fff}
+.zone.f{--c:var(--pink);border-left:4px solid #fff}
+.zone .fill{position:absolute;inset:auto 0 0;height:100%;background:var(--c);transform:scaleY(0);transform-origin:bottom;opacity:.92}
+.zone .tag{position:relative;background:#fff;border-radius:22px;padding:.5rem 1.5rem;display:flex;align-items:center;gap:.8rem;max-width:100%}
+.zone svg{width:clamp(1.8rem,4.5vw,4rem);height:auto;flex:none}
+.zone b{font-size:clamp(1.35rem,4.2vw,3.8rem);font-weight:800;line-height:1.35}
+:lang(ta) .zone b{font-size:clamp(1.15rem,3.3vw,3rem)}
+.t svg{color:var(--deep)}.f svg{color:var(--rose)}
+.half svg{color:#fff}.half.t svg{color:#1f5688}.half.f svg{color:var(--rose)}
+.zone.right::after{content:"";position:absolute;inset:0;border:12px solid var(--sun)}
 .zone.dim{opacity:.3}
-.over{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:#10261db8;font-size:clamp(3rem,12vw,9rem);font-weight:900;line-height:1.3;z-index:3}
+.over{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:#dceefbe0;font-size:clamp(3rem,12vw,9rem);font-weight:800;line-height:1.3;z-index:3}
 
 /* ---------- Keputusan ---------- */
 #end{min-height:100%;padding:clamp(1.2rem,5vw,4rem);max-width:60rem;margin:auto}
-.big{font-size:clamp(3.4rem,11vw,8rem);font-weight:900;font-stretch:120%;line-height:1.15;font-variant-numeric:tabular-nums}
+.big{font-size:clamp(3.4rem,11vw,8rem);font-weight:800;line-height:1.15;color:var(--deep);font-variant-numeric:tabular-nums}
 .teams{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
-.teams div{background:#fff;border-radius:6px;padding:1rem 1.3rem}
-#end h2{font-size:1.4rem;margin:1.6rem 0 .5rem}
+.teams div{background:#fff;border-radius:22px;padding:1rem 1.4rem;font-weight:700}
+#end h2{font-size:1.5rem;margin:1.6rem 0 .5rem}
 #end ol{padding-inline-start:1.6rem}
-#end li{padding:.5rem 0;border-bottom:1px solid #b9cdc2;font-size:1.1rem}
-#end li b{color:var(--court);margin-inline-start:.5rem}
-#end li b.n{color:var(--clay)}
-#toast{position:fixed;inset:auto 1rem 1.2rem;margin:auto;max-width:34rem;background:var(--ink);color:#fff;border:2px solid var(--shuttle);padding:.8rem 1.1rem;border-radius:6px;text-align:center;z-index:9}
+#end li{padding:.5rem 0;border-bottom:2px solid var(--edge);font-size:1.15rem}
+#end li b{color:#24588a;margin-inline-start:.5rem}
+#end li b.n{color:var(--rose)}
+#toast{position:fixed;inset:auto 1rem 1.2rem;margin:auto;max-width:34rem;background:var(--ink);color:#fff;padding:.8rem 1.2rem;border-radius:16px;text-align:center;z-index:9}
 @media(max-width:820px){
   #setup{grid-template-columns:1fr}
-  .hero{position:relative;height:11.5rem}.hero::after{inset:.7rem;border-width:3px}
-  .half svg{width:3.2rem}
+  .hero{position:relative;height:13.5rem;padding-top:1.5rem}
+  .half{width:8.6rem}.half .face{border-width:.4rem}.half::after{height:2.6rem}
+  .cloud{width:8rem}.cloud.b{width:10rem}.cloud.c{width:11rem}
   .pair{grid-template-columns:1fr}
-  .bar{font-size:.88rem;gap:.35rem .7rem;padding:.5rem}.bar button{padding:.35rem .6rem}
+  .bar{font-size:.92rem;gap:.35rem .5rem;padding:.5rem}.bar button{padding:.3rem .65rem}
+  .time{margin-inline:.5rem}.arena{margin:0 .5rem .5rem}
+  .zone{padding:.6rem .5rem 1rem}.zone .tag{padding:.35rem .8rem;gap:.45rem}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -109,14 +121,16 @@ input[type=range]{width:100%;max-width:20rem;accent-color:var(--court);height:2r
 <body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="yes" viewBox="0 0 24 24"><path d="M4 13l5.5 5.5L20 6.5" fill="none" stroke="#fff" stroke-width="4"/></symbol>
-  <symbol id="no" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="#fff" stroke-width="4"/></symbol>
+  <symbol id="yes" viewBox="0 0 24 24"><path d="M4 13l5.5 5.5L20 6.5" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="no" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="cl" viewBox="0 0 120 60"><path d="M26 56a18 18 0 0 1-2-36 26 26 0 0 1 48-8 20 20 0 0 1 28 14 15 15 0 0 1-4 30z"/></symbol>
 </svg>
 
 <main id="setup">
   <div class="hero" aria-hidden="true">
-    <div class="half t"><svg viewBox="0 0 24 24"><use href="#yes"/></svg><b data-t="yes"></b></div>
-    <div class="half f"><svg viewBox="0 0 24 24"><use href="#no"/></svg><b data-t="no"></b></div>
+    <svg class="cloud a" viewBox="0 0 120 60"><use href="#cl"/></svg><svg class="cloud b" viewBox="0 0 120 60"><use href="#cl"/></svg><svg class="cloud c" viewBox="0 0 120 60"><use href="#cl"/></svg>
+    <div class="half t"><div class="face"><svg viewBox="0 0 24 24"><use href="#yes"/></svg><b data-t="yes"></b></div></div>
+    <div class="half f"><div class="face"><svg viewBox="0 0 24 24"><use href="#no"/></svg><b data-t="no"></b></div></div>
   </div>
   <div class="panel">
     <h1 data-t="title"></h1>
@@ -165,8 +179,8 @@ input[type=range]{width:100%;max-width:20rem;accent-color:var(--court);height:2r
   </div>
   <div class="arena" id="arena">
     <video id="vid" playsinline muted hidden></video>
-    <button class="zone t" id="zT"><span class="fill"></span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#yes"/></svg><b data-t="yes"></b></button>
-    <button class="zone f" id="zF"><span class="fill"></span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#no"/></svg><b data-t="no"></b></button>
+    <button class="zone t" id="zT"><span class="fill"></span><span class="tag"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#yes"/></svg><b data-t="yes"></b></span></button>
+    <button class="zone f" id="zF"><span class="fill"></span><span class="tag"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#no"/></svg><b data-t="no"></b></span></button>
     <div class="over" id="over" hidden></div>
   </div>
 </main>
@@ -178,6 +192,7 @@ input[type=range]{width:100%;max-width:20rem;accent-color:var(--court);height:2r
   <ol id="eList"></ol>
   <div class="acts"><button class="btn go" style="width:auto" id="again" data-t="again"></button><button class="btn" id="back" data-t="settings"></button></div>
 </main>
+<dialog id="camDlg"><p id="camMsg"></p><div class="acts"><button class="btn" id="camRetry" data-t="retry"></button><button class="btn" id="camSkip" data-t="skip"></button></div></dialog>
 <div id="toast" role="alert" hidden></div>
 
 <script>
@@ -264,6 +279,59 @@ ar:{title:"صحيح أم خطأ؟",lead:"يجيب التلاميذ بالتلو�
  ownHint:"اكتب عباراتك بأي لغة. تُحفظ الأسئلة في هذا المتصفح.",add:"أضف سؤالًا",ph:"اكتب العبارة هنا",del:"حذف",exp:"تنزيل الأسئلة",imp:"رفع الأسئلة",
  ownEmpty:"أضف سؤالًا واحدًا على الأقل أولًا.",camFail:"تعذّر فتح الكاميرا. أجب باللمس أو بسهمي اليسار واليمين.",badFile:"هذا ليس ملف أسئلة صالحًا.",noVoice:"لا يوجد في هذا الجهاز صوت لهذه اللغة."}
 };
+
+// Mesej kamera
+Object.entries({
+ "ms": {
+  "camBlocked": "Kamera disekat. Tekan ikon di sebelah alamat laman, pilih Kamera, kemudian Benarkan. Jika laman ini dibuka di dalam aplikasi lain seperti Claude, WhatsApp atau Telegram, buka pautannya dalam Chrome atau Edge.",
+  "camNone": "Tiada kamera dijumpai pada peranti ini.",
+  "camBusy": "Kamera sedang digunakan oleh aplikasi lain. Tutup aplikasi itu, kemudian cuba lagi.",
+  "retry": "Cuba lagi",
+  "skip": "Main tanpa kamera"
+ },
+ "jawi": {
+  "camBlocked": "کاميرا دسکت. تکن ايکون د سبله علامت لامن، ڤيليه کاميرا، کمودين بنرکن. جک لامن اين دبوک د دالم اڤليکاسي لاءين سڤرتي WhatsApp اتاو Telegram، بوک ڤاوتنڽ دالم Chrome اتاو Edge.",
+  "camNone": "تياد کاميرا دجومڤاءي ڤد ڤرانتي اين.",
+  "camBusy": "کاميرا سدڠ دݢوناکن اوليه اڤليکاسي لاءين. توتوڤ اڤليکاسي ايت، کمودين چوبا لاݢي.",
+  "retry": "چوبا لاݢي",
+  "skip": "ماءين تنڤا کاميرا"
+ },
+ "en": {
+  "camBlocked": "The camera is blocked. Click the icon beside the web address, choose Camera, then Allow. If this page was opened inside another app such as Claude, WhatsApp or Telegram, open the link in Chrome or Edge.",
+  "camNone": "No camera was found on this device.",
+  "camBusy": "Another app is using the camera. Close that app, then try again.",
+  "retry": "Try again",
+  "skip": "Play without camera"
+ },
+ "zh": {
+  "camBlocked": "镜头被阻止。请点击网址旁边的图标，选择“摄像头”，再选择“允许”。如果此页面是在 Claude、WhatsApp 或 Telegram 等应用中打开的，请改用 Chrome 或 Edge 打开链接。",
+  "camNone": "此设备上找不到镜头。",
+  "camBusy": "镜头正被其他应用使用。请关闭该应用后重试。",
+  "retry": "重试",
+  "skip": "不用镜头玩"
+ },
+ "ta": {
+  "camBlocked": "கேமரா தடுக்கப்பட்டுள்ளது. இணைய முகவரிக்கு அருகிலுள்ள சின்னத்தை அழுத்தி, கேமராவைத் தேர்ந்தெடுத்து, அனுமதிக்கவும். இப்பக்கம் WhatsApp அல்லது Telegram போன்ற செயலிக்குள் திறக்கப்பட்டிருந்தால், இணைப்பை Chrome அல்லது Edge-இல் திறக்கவும்.",
+  "camNone": "இந்தச் சாதனத்தில் கேமரா இல்லை.",
+  "camBusy": "வேறொரு செயலி கேமராவைப் பயன்படுத்துகிறது. அதை மூடிவிட்டு மீண்டும் முயலவும்.",
+  "retry": "மீண்டும் முயல்க",
+  "skip": "கேமரா இல்லாமல் விளையாடு"
+ },
+ "pa": {
+  "camBlocked": "ਕੈਮਰਾ ਰੋਕਿਆ ਹੋਇਆ ਹੈ। ਵੈੱਬ ਪਤੇ ਦੇ ਨਾਲ ਵਾਲੇ ਨਿਸ਼ਾਨ ਨੂੰ ਦਬਾਓ, ਕੈਮਰਾ ਚੁਣੋ ਅਤੇ ਇਜਾਜ਼ਤ ਦਿਓ। ਜੇ ਇਹ ਪੰਨਾ WhatsApp ਜਾਂ Telegram ਵਰਗੀ ਐਪ ਵਿੱਚ ਖੁੱਲ੍ਹਿਆ ਹੈ, ਤਾਂ ਲਿੰਕ Chrome ਜਾਂ Edge ਵਿੱਚ ਖੋਲ੍ਹੋ।",
+  "camNone": "ਇਸ ਡਿਵਾਈਸ ਵਿੱਚ ਕੋਈ ਕੈਮਰਾ ਨਹੀਂ ਮਿਲਿਆ।",
+  "camBusy": "ਕੋਈ ਹੋਰ ਐਪ ਕੈਮਰਾ ਵਰਤ ਰਹੀ ਹੈ। ਉਸਨੂੰ ਬੰਦ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+  "retry": "ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ",
+  "skip": "ਕੈਮਰੇ ਤੋਂ ਬਿਨਾਂ ਖੇਡੋ"
+ },
+ "ar": {
+  "camBlocked": "الكاميرا محظورة. اضغط على الرمز بجانب عنوان الموقع، واختر الكاميرا ثم السماح. إذا فُتحت هذه الصفحة داخل تطبيق آخر مثل WhatsApp أو Telegram، فافتح الرابط في Chrome أو Edge.",
+  "camNone": "لا توجد كاميرا في هذا الجهاز.",
+  "camBusy": "يستخدم تطبيق آخر الكاميرا. أغلقه ثم حاول مرة أخرى.",
+  "retry": "حاول مرة أخرى",
+  "skip": "العب بدون كاميرا"
+ }
+}).forEach(([l,m])=>Object.assign(T[l],m));
 
 /* =====================================================================
    2. BANK SOALAN: [jawapan, ms, jawi, en, zh, ta, pa, ar]
@@ -429,14 +497,18 @@ function makeList(){
   return list;
 }
 let starting=false;
-async function start(){
+async function start(noCam=false){
   if(starting) return;
   const list=makeList();
   if(!list.length){ toast(t("ownEmpty")); $("own").scrollIntoView({behavior:"smooth"}); return }
   starting=true; closeCam();
-  if(S.control==="cam"){
+  if(S.control==="cam" && noCam!==true){
     try{ stream=await openCam(); $("vid").srcObject=stream; await $("vid").play() }
-    catch{ closeCam(); toast(t("camFail")) }
+    catch(e){
+      closeCam(); starting=false;
+      $("camMsg").textContent=t({NotAllowedError:"camBlocked",SecurityError:"camBlocked",NotFoundError:"camNone",NotReadableError:"camBusy"}[e.name]||"camFail");
+      $("camDlg").showModal(); return;
+    }
   }
   starting=false;
   $("vid").hidden=!stream; $("arena").classList.toggle("cam",!!stream);
@@ -512,7 +584,9 @@ function finish(){
 }
 function togglePause(){ if(!G) return; G.paused=!G.paused; prev=null; G.e=[0,0]; hud() }
 
-$("start").onclick=start; $("again").onclick=start;
+$("start").onclick=()=>start(); $("again").onclick=()=>start();
+$("camRetry").onclick=()=>{ $("camDlg").close(); start() };
+$("camSkip").onclick=()=>{ $("camDlg").close(); start(true) };
 $("back").onclick=()=>show("setup");
 $("quit").onclick=()=>{ stop(); if(document.fullscreenElement) document.exitFullscreen(); show("setup") };
 $("zT").onclick=()=>answer(true); $("zF").onclick=()=>answer(false);
