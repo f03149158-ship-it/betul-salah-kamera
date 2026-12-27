@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Betul atau Salah? | Permainan kamera PdP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Noto+Naskh+Arabic:wght@500;700&family=Noto+Sans+Gurmukhi:wght@500;800&family=Noto+Sans+SC:wght@500;800&family=Noto+Sans+Tamil:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#10261d; --court:#157a52; --clay:#bf4328; --line:#fff; --mint:#e4efe8; --shuttle:#ffd23f; --mute:#4b6358;
+  --font:Archivo,"Noto Sans Tamil","Noto Sans SC","Noto Sans Gurmukhi","Noto Naskh Arabic","Microsoft YaHei",Nirmala UI,system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{font:500 1rem/1.5 var(--font);color:var(--ink);background:var(--mint)}
+:lang(ms-Arab),:lang(ar){font-family:"Noto Naskh Arabic","Traditional Arabic",Archivo,serif;line-height:1.75}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0}
+:focus-visible{outline:4px solid var(--shuttle);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+
+/* ---------- Tetapan ---------- */
+#setup{min-height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}
+.hero{position:sticky;top:0;height:100vh;display:grid;grid-template-columns:1fr 1fr;color:#fff;overflow:hidden;direction:ltr}
+.half{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1rem;text-align:center}
+.half.t{background:var(--court);border-right:3px solid var(--line)}
+.half.f{background:var(--clay);border-left:3px solid var(--line)}
+.half svg{width:min(46%,9rem);height:auto}
+.half b{font-size:clamp(1.3rem,2.6vw,2.4rem);font-weight:800;font-stretch:115%;line-height:1.3;margin-top:.5rem;overflow-wrap:anywhere}
+.hero::after{content:"";position:absolute;inset:1.6rem;border:5px solid var(--line);pointer-events:none}
+.panel{padding:clamp(1.2rem,3.5vw,3rem);max-width:46rem;width:100%}
+h1{font-size:clamp(2rem,4vw,3.3rem);font-weight:900;font-stretch:112%;line-height:1.12;text-wrap:balance}
+:lang(ms-Arab) h1,:lang(ar) h1,:lang(ta) h1,:lang(pa) h1{line-height:1.45}
+.lead{color:var(--mute);font-size:1.1rem;margin:.4rem 0 1.5rem;max-width:38rem}
+fieldset{border:0;padding:0;margin:0 0 1.25rem;min-width:0}
+legend,.lab{font-weight:700;margin-bottom:.4rem;padding:0;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:.45rem}
+.chips label{position:relative;cursor:pointer}
+.chips input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
+.chips span{display:block;padding:.5rem .95rem;background:#fff;border:2px solid #b9cdc2;border-radius:6px;font-weight:600;line-height:1.55}
+.chips input:hover+span{border-color:var(--court)}
+.chips input:checked+span{background:var(--ink);border-color:var(--ink);color:#fff}
+.chips input:focus-visible+span{outline:4px solid var(--shuttle);box-shadow:0 0 0 7px var(--ink)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:0 1.5rem}
+.hint{font-size:.92rem;color:var(--mute);margin-top:.5rem}
+.warn{background:#fff3c4;color:#4a3a00;padding:.6rem .85rem;border-radius:6px;margin-top:.6rem;font-size:.95rem}
+input[type=range]{width:100%;max-width:20rem;accent-color:var(--court);height:2rem}
+.btn{background:#fff;border:2px solid var(--ink);border-radius:6px;padding:.55rem 1.05rem;font-weight:700}
+.btn:hover{background:var(--ink);color:#fff}
+.go{background:var(--shuttle);font-size:1.35rem;font-weight:800;padding:.85rem 2.2rem;width:100%}
+.own{border-top:2px solid #b9cdc2;margin-top:1.6rem;padding-top:1.2rem}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:.45rem;margin-bottom:.45rem}
+.row input,.row select{background:#fff;border:2px solid #b9cdc2;border-radius:6px;padding:.5rem .7rem;min-width:0}
+.acts{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem}
+
+/* ---------- Permainan ---------- */
+#game{height:100vh;height:100dvh;display:grid;grid-template-rows:auto auto minmax(0,1fr);background:var(--ink);color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:.4rem 1.3rem;align-items:center;padding:.6rem 1rem;font-weight:700}
+.bar .sp{flex:1}
+.bar button{background:#ffffff1f;color:#fff;border-radius:6px;padding:.4rem .85rem;font-weight:700}
+.bar button:hover{background:#ffffff40}
+.team.on{background:var(--shuttle);color:var(--ink);border-radius:6px;padding:.15rem .7rem}
+.ask{text-align:center;padding:.4rem clamp(1rem,5vw,5rem) 1rem;min-height:9.5rem;display:flex;flex-direction:column;justify-content:center;align-items:center}
+#q{font-size:clamp(1.45rem,3.7vw,3.4rem);font-weight:800;line-height:1.3;text-wrap:balance}
+:lang(ms-Arab) #q,:lang(ar) #q,:lang(ta) #q,:lang(pa) #q{line-height:1.6}
+#fb{font-size:clamp(1.1rem,2vw,1.7rem);font-weight:700;color:var(--shuttle);min-height:1.8em}
+.time{height:8px;width:100%;background:#ffffff26;direction:ltr}
+.time i{display:block;height:100%;background:var(--shuttle);transform-origin:left}
+.arena{position:relative;direction:ltr;display:grid;grid-template-columns:1fr 1fr;overflow:hidden}
+.arena video{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;transform:scaleX(-1)}
+.zone{position:relative;background:none;color:#fff;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:1rem 1rem 2.2rem;transition:opacity .25s}
+.zone::before{content:"";position:absolute;inset:0;background:var(--c);opacity:var(--o,1)}
+.cam .zone{--o:.45}
+.zone.t{--c:var(--court);border-right:3px solid #fff}
+.zone.f{--c:var(--clay);border-left:3px solid #fff}
+.zone .fill{position:absolute;inset:auto 0 0;height:100%;background:var(--c);transform:scaleY(0);transform-origin:bottom;border-top:6px solid var(--shuttle)}
+.zone svg{width:clamp(3.5rem,9vw,8rem);height:auto}
+.zone svg,.zone b{position:relative;filter:drop-shadow(0 2px 5px #0009)}
+.zone b{font-size:clamp(1.6rem,4.8vw,4.4rem);font-weight:900;font-stretch:115%;line-height:1.4}
+:lang(ta) .zone b{font-size:clamp(1.3rem,3.6vw,3.2rem)}
+.zone.right{box-shadow:inset 0 0 0 12px var(--shuttle)}
+.zone.right::after{content:"";position:absolute;inset:0;border:12px solid var(--shuttle)}
+.zone.dim{opacity:.3}
+.over{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:#10261db8;font-size:clamp(3rem,12vw,9rem);font-weight:900;line-height:1.3;z-index:3}
+
+/* ---------- Keputusan ---------- */
+#end{min-height:100%;padding:clamp(1.2rem,5vw,4rem);max-width:60rem;margin:auto}
+.big{font-size:clamp(3.4rem,11vw,8rem);font-weight:900;font-stretch:120%;line-height:1.15;font-variant-numeric:tabular-nums}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+.teams div{background:#fff;border-radius:6px;padding:1rem 1.3rem}
+#end h2{font-size:1.4rem;margin:1.6rem 0 .5rem}
+#end ol{padding-inline-start:1.6rem}
+#end li{padding:.5rem 0;border-bottom:1px solid #b9cdc2;font-size:1.1rem}
+#end li b{color:var(--court);margin-inline-start:.5rem}
+#end li b.n{color:var(--clay)}
+#toast{position:fixed;inset:auto 1rem 1.2rem;margin:auto;max-width:34rem;background:var(--ink);color:#fff;border:2px solid var(--shuttle);padding:.8rem 1.1rem;border-radius:6px;text-align:center;z-index:9}
+@media(max-width:820px){
+  #setup{grid-template-columns:1fr}
+  .hero{position:relative;height:11.5rem}.hero::after{inset:.7rem;border-width:3px}
+  .half svg{width:3.2rem}
+  .pair{grid-template-columns:1fr}
+  .bar{font-size:.88rem;gap:.35rem .7rem;padding:.5rem}.bar button{padding:.35rem .6rem}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="yes" viewBox="0 0 24 24"><path d="M4 13l5.5 5.5L20 6.5" fill="none" stroke="#fff" stroke-width="4"/></symbol>
+  <symbol id="no" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="#fff" stroke-width="4"/></symbol>
+</svg>
+
+<main id="setup">
+  <div class="hero" aria-hidden="true">
+    <div class="half t"><svg viewBox="0 0 24 24"><use href="#yes"/></svg><b data-t="yes"></b></div>
+    <div class="half f"><svg viewBox="0 0 24 24"><use href="#no"/></svg><b data-t="no"></b></div>
+  </div>
+  <div class="panel">
+    <h1 data-t="title"></h1>
+    <p class="lead" data-t="lead"></p>
+    <fieldset><legend data-t="lang"></legend><div class="chips" id="cLang"></div><p class="warn" id="draft" hidden data-t="draft"></p></fieldset>
+    <fieldset><legend data-t="subject"></legend><div class="chips" id="cSubject"></div></fieldset>
+    <div class="pair">
+      <fieldset><legend data-t="count"></legend><div class="chips" id="cCount"></div></fieldset>
+      <fieldset><legend data-t="time"></legend><div class="chips" id="cTime"></div></fieldset>
+      <fieldset><legend data-t="players"></legend><div class="chips" id="cPlayers"></div></fieldset>
+      <fieldset><legend data-t="control"></legend><div class="chips" id="cControl"></div></fieldset>
+    </div>
+    <div id="camOpt">
+      <label class="lab" for="sens" data-t="sens"></label>
+      <input type="range" id="sens" min="1" max="10">
+      <p class="hint" data-t="privacy" style="margin-bottom:1.2rem"></p>
+    </div>
+    <button class="btn go" id="start" data-t="start"></button>
+
+    <section class="own" id="own">
+      <h2 data-t="own"></h2>
+      <p class="hint" data-t="ownHint" style="margin-bottom:.8rem"></p>
+      <div id="rows"></div>
+      <div class="acts">
+        <button class="btn" id="add" data-t="add"></button>
+        <button class="btn" id="exp" data-t="exp"></button>
+        <button class="btn" id="imp" data-t="imp"></button>
+        <input type="file" id="file" accept=".json,application/json" hidden>
+      </div>
+    </section>
+  </div>
+</main>
+
+<main id="game" hidden>
+  <div class="bar">
+    <span id="num"></span><span id="s0" class="team"></span><span id="s1" class="team"></span><span class="sp"></span>
+    <button id="read" data-t="read"></button>
+    <button id="pause"></button>
+    <button id="mute"></button>
+    <button id="full" data-t="full"></button>
+    <button id="quit" data-t="quit"></button>
+  </div>
+  <div>
+    <div class="ask"><p id="q" dir="auto"></p><p id="fb" aria-live="polite"></p></div>
+    <div class="time"><i id="tick"></i></div>
+  </div>
+  <div class="arena" id="arena">
+    <video id="vid" playsinline muted hidden></video>
+    <button class="zone t" id="zT"><span class="fill"></span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#yes"/></svg><b data-t="yes"></b></button>
+    <button class="zone f" id="zF"><span class="fill"></span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#no"/></svg><b data-t="no"></b></button>
+    <div class="over" id="over" hidden></div>
+  </div>
+</main>
+
+<main id="end" hidden>
+  <h1 id="eTitle"></h1>
+  <div id="eScore"></div>
+  <h2 id="eHead"></h2>
+  <ol id="eList"></ol>
+  <div class="acts"><button class="btn go" style="width:auto" id="again" data-t="again"></button><button class="btn" id="back" data-t="settings"></button></div>
+</main>
+<div id="toast" role="alert" hidden></div>
+
+<script>
+"use strict";
+/* =====================================================================
+   1. TEKS ANTARA MUKA
+   Untuk membetulkan terjemahan, ubah ayat di sini sahaja.
+   Ayat yang tiada dalam sesuatu bahasa akan guna Bahasa Melayu.
+   ===================================================================== */
+const LANGS = [
+  ["ms","Bahasa Melayu (Rumi)","ms"], ["jawi","بهاس ملايو (جاوي)","ms-Arab"], ["en","English","en"],
+  ["zh","华语","zh-Hans"], ["ta","தமிழ்","ta"], ["iba","Iban","iba"], ["dtp","Kadazandusun","dtp"],
+  ["pa","ਪੰਜਾਬੀ","pa"], ["ar","العربية","ar"]
+];
+const RTL = ["jawi","ar"], DRAFT = ["iba","dtp"];
+const T = {
+ms:{title:"Betul atau Salah?",lead:"Murid menjawab dengan melambai tangan di depan kamera: zon kiri untuk betul, zon kanan untuk salah.",
+ lang:"Bahasa",subject:"Mata pelajaran",all:"Campuran",math:"Matematik",sci:"Sains",my:"Malaysia",health:"Kesihatan",own:"Soalan guru",
+ count:"Bilangan soalan",time:"Masa setiap soalan (saat)",players:"Cara bermain",solo:"Satu kelas",duo:"Dua pasukan",control:"Cara menjawab",cam:"Kamera",touch:"Sentuh / papan kekunci",
+ sens:"Kepekaan kamera",privacy:"Video kamera diproses dalam peranti ini sahaja. Tiada rakaman disimpan atau dihantar.",start:"Mula",
+ yes:"Betul",no:"Salah",q:"Soalan",score:"Markah",team:"Pasukan",pause:"Jeda",resume:"Sambung",quit:"Keluar",full:"Skrin penuh",read:"Baca soalan",soundOn:"Bunyi: buka",soundOff:"Bunyi: tutup",
+ good:"Tepat!",bad:"Belum tepat.",late:"Masa tamat.",ans:"Jawapan:",result:"Keputusan",win:"Pemenang:",tie:"Seri",review:"Soalan untuk dibincangkan",perfect:"Semua soalan dijawab dengan tepat.",again:"Main semula",settings:"Ubah tetapan",
+ ownHint:"Tulis kenyataan sendiri dalam apa-apa bahasa. Soalan disimpan dalam pelayar ini.",add:"Tambah soalan",ph:"Tulis kenyataan di sini",del:"Padam",exp:"Muat turun soalan",imp:"Muat naik soalan",
+ ownEmpty:"Tambah sekurang-kurangnya satu soalan guru dahulu.",camFail:"Kamera tidak dapat dibuka. Jawab dengan sentuhan atau kekunci anak panah kiri dan kanan.",badFile:"Fail ini bukan fail soalan yang sah.",noVoice:"Peranti ini tiada suara untuk bahasa ini.",
+ draft:"Menu bahasa ini masih draf dan perlu disemak oleh guru bahasa. Soalan contoh dipaparkan dalam Bahasa Melayu."},
+
+jawi:{title:"بتول اتاو ساله؟",lead:"موريد منجواب دڠن ملمباي تاڠن د دڤن کاميرا: زون کيري اونتوق بتول، زون کانن اونتوق ساله.",
+ lang:"بهاس",subject:"مات ڤلاجرن",all:"چمڤورن",math:"ماتيماتيک",sci:"ساءينس",my:"مليسيا",health:"کصيحتن",own:"سوءالن ݢورو",
+ count:"بيلڠن سوءالن",time:"ماس ستياڤ سوءالن (ساعت)",players:"چارا برماءين",solo:"ساتو کلس",duo:"دوا ڤاسوکن",control:"چارا منجواب",cam:"کاميرا",touch:"سنتوه / ڤاڤن ککونچي",
+ sens:"کڤيکاءن کاميرا",privacy:"ۏيديو کاميرا دڤروسيس دالم ڤرانتي اين سهاج. تياد رقمن دسيمڤن اتاو دهانتر.",start:"مولا",
+ yes:"بتول",no:"ساله",q:"سوءالن",score:"مرکه",team:"ڤاسوکن",pause:"جيدا",resume:"سمبوڠ",quit:"کلوار",full:"سکرين ڤنوه",read:"باچ سوءالن",soundOn:"بوڽي: بوک",soundOff:"بوڽي: توتوڤ",
+ good:"تڤت!",bad:"بلوم تڤت.",late:"ماس تامت.",ans:"جواڤن:",result:"کڤوتوسن",win:"ڤمنڠ:",tie:"سري",review:"سوءالن اونتوق دبينچڠکن",perfect:"سموا سوءالن دجواب دڠن تڤت.",again:"ماءين سمولا",settings:"اوبه تتڤن",
+ ownHint:"توليس کڽاتاءن سنديري دالم اڤ-اڤ بهاس. سوءالن دسيمڤن دالم ڤلاير اين.",add:"تمبه سوءالن",ph:"توليس کڽاتاءن د سيني",del:"ڤادم",exp:"موات تورون سوءالن",imp:"موات ناءيق سوءالن",
+ ownEmpty:"تمبه سکورڠ-کورڠڽ ساتو سوءالن ݢورو دهولو.",camFail:"کاميرا تيدق داڤت دبوک. جواب دڠن سنتوهن اتاو ککونچي انق ڤانه کيري دان کانن.",badFile:"فاءيل اين بوکن فاءيل سوءالن يڠ صح.",noVoice:"ڤرانتي اين تياد سوارا اونتوق بهاس اين."},
+
+en:{title:"True or False?",lead:"Pupils answer by waving a hand in front of the camera: left zone for true, right zone for false.",
+ lang:"Language",subject:"Subject",all:"Mixed",math:"Mathematics",sci:"Science",my:"Malaysia",health:"Health",own:"Teacher's questions",
+ count:"Number of questions",time:"Time per question (seconds)",players:"How to play",solo:"Whole class",duo:"Two teams",control:"How to answer",cam:"Camera",touch:"Touch / keyboard",
+ sens:"Camera sensitivity",privacy:"Camera video is processed on this device only. Nothing is recorded or sent.",start:"Start",
+ yes:"True",no:"False",q:"Question",score:"Score",team:"Team",pause:"Pause",resume:"Resume",quit:"Exit",full:"Full screen",read:"Read aloud",soundOn:"Sound: on",soundOff:"Sound: off",
+ good:"Correct!",bad:"Not quite.",late:"Time's up.",ans:"Answer:",result:"Results",win:"Winner:",tie:"It's a tie",review:"Questions to discuss",perfect:"Every question was answered correctly.",again:"Play again",settings:"Change settings",
+ ownHint:"Write your own statements in any language. They are saved in this browser.",add:"Add question",ph:"Write a statement here",del:"Delete",exp:"Download questions",imp:"Upload questions",
+ ownEmpty:"Add at least one teacher's question first.",camFail:"The camera could not be opened. Answer by touch or with the left and right arrow keys.",badFile:"This is not a valid question file.",noVoice:"This device has no voice for this language."},
+
+zh:{title:"对还是错？",lead:"学生在镜头前挥手作答：左区代表“对”，右区代表“错”。",
+ lang:"语言",subject:"科目",all:"综合",math:"数学",sci:"科学",my:"马来西亚",health:"健康教育",own:"教师题目",
+ count:"题目数量",time:"每题时间（秒）",players:"游戏方式",solo:"全班",duo:"两队",control:"作答方式",cam:"镜头",touch:"触屏／键盘",
+ sens:"镜头灵敏度",privacy:"镜头画面只在本设备上处理，不会录影或传送。",start:"开始",
+ yes:"对",no:"错",q:"题目",score:"得分",team:"队伍",pause:"暂停",resume:"继续",quit:"离开",full:"全屏",read:"朗读题目",soundOn:"声音：开",soundOff:"声音：关",
+ good:"答对了！",bad:"不正确。",late:"时间到。",ans:"答案：",result:"成绩",win:"获胜：",tie:"平手",review:"可讨论的题目",perfect:"所有题目都答对了。",again:"再玩一次",settings:"更改设置",
+ ownHint:"可用任何语言编写题目，题目会保存在此浏览器中。",add:"添加题目",ph:"在此输入陈述句",del:"删除",exp:"下载题目",imp:"上传题目",
+ ownEmpty:"请先添加至少一道教师题目。",camFail:"无法开启镜头。请用触屏或左右方向键作答。",badFile:"这不是有效的题目文件。",noVoice:"此设备没有这个语言的语音。"},
+
+ta:{title:"சரியா தவறா?",lead:"மாணவர்கள் கேமராவின் முன் கையசைத்துப் பதிலளிக்கலாம்: இடப்பக்கம் சரி, வலப்பக்கம் தவறு.",
+ lang:"மொழி",subject:"பாடம்",all:"கலவை",math:"கணிதம்",sci:"அறிவியல்",my:"மலேசியா",health:"நலக்கல்வி",own:"ஆசிரியர் கேள்விகள்",
+ count:"கேள்விகளின் எண்ணிக்கை",time:"ஒரு கேள்விக்கான நேரம் (விநாடி)",players:"விளையாடும் முறை",solo:"முழு வகுப்பு",duo:"இரண்டு அணிகள்",control:"பதிலளிக்கும் முறை",cam:"கேமரா",touch:"தொடுதல் / விசைப்பலகை",
+ sens:"கேமராவின் உணர்திறன்",privacy:"கேமரா காட்சி இந்தச் சாதனத்தில் மட்டுமே செயலாக்கப்படும். எதுவும் பதிவு செய்யப்படாது, அனுப்பப்படாது.",start:"தொடங்கு",
+ yes:"சரி",no:"தவறு",q:"கேள்வி",score:"புள்ளி",team:"அணி",pause:"இடைநிறுத்து",resume:"தொடர்",quit:"வெளியேறு",full:"முழுத்திரை",read:"கேள்வியை வாசி",soundOn:"ஒலி: ஆன்",soundOff:"ஒலி: ஆஃப்",
+ good:"சரியான விடை!",bad:"சரியான விடை அல்ல.",late:"நேரம் முடிந்தது.",ans:"விடை:",result:"முடிவு",win:"வெற்றி:",tie:"சமநிலை",review:"கலந்துரையாட வேண்டிய கேள்விகள்",perfect:"எல்லாக் கேள்விகளுக்கும் சரியான விடை அளிக்கப்பட்டது.",again:"மீண்டும் விளையாடு",settings:"அமைப்பை மாற்று",
+ ownHint:"எந்த மொழியிலும் சொந்தக் கூற்றுகளை எழுதலாம். அவை இந்த உலாவியில் சேமிக்கப்படும்.",add:"கேள்வியைச் சேர்",ph:"கூற்றை இங்கே எழுதவும்",del:"நீக்கு",exp:"கேள்விகளைப் பதிவிறக்கு",imp:"கேள்விகளைப் பதிவேற்று",
+ ownEmpty:"முதலில் ஓர் ஆசிரியர் கேள்வியையாவது சேர்க்கவும்.",camFail:"கேமராவைத் திறக்க முடியவில்லை. தொட்டு அல்லது இடது, வலது அம்புக்குறி விசைகளால் பதிலளிக்கவும்.",badFile:"இது சரியான கேள்விக் கோப்பு அல்ல.",noVoice:"இந்தச் சாதனத்தில் இம்மொழிக்கான குரல் இல்லை."},
+
+iba:{title:"Betul tauka Salah?",lang:"Jaku",subject:"Pelajar",all:"Becampur",own:"Tanya pengajar",count:"Penyampau tanya",solo:"Sekelas",duo:"Dua raban",
+ control:"Chara nyaut",start:"Berengkah",yes:"Betul",no:"Salah",q:"Tanya",team:"Raban",pause:"Ngetu enda lama",quit:"Pansut",read:"Macha tanya",ans:"Saut:",win:"Ke menang:",again:"Main baru",add:"Tambah tanya"},
+
+dtp:{title:"Otopot toi ko' Asala?",lang:"Boros",all:"Miampai-ampai",own:"Ponguhatan mongingia",count:"Ginumu ponguhatan",duo:"Duo' tinimungan",
+ start:"Timpuunon",yes:"Otopot",no:"Asala",q:"Ponguhatan",team:"Tinimungan",read:"Basao ponguhatan",ans:"Simbar:",add:"Pologoso ponguhatan"},
+
+pa:{title:"ਸਹੀ ਜਾਂ ਗਲਤ?",lead:"ਵਿਦਿਆਰਥੀ ਕੈਮਰੇ ਅੱਗੇ ਹੱਥ ਹਿਲਾ ਕੇ ਜਵਾਬ ਦਿੰਦੇ ਹਨ: ਖੱਬੇ ਪਾਸੇ ਸਹੀ, ਸੱਜੇ ਪਾਸੇ ਗਲਤ।",
+ lang:"ਭਾਸ਼ਾ",subject:"ਵਿਸ਼ਾ",all:"ਮਿਲੇ-ਜੁਲੇ",math:"ਗਣਿਤ",sci:"ਵਿਗਿਆਨ",my:"ਮਲੇਸ਼ੀਆ",health:"ਸਿਹਤ",own:"ਅਧਿਆਪਕ ਦੇ ਸਵਾਲ",
+ count:"ਸਵਾਲਾਂ ਦੀ ਗਿਣਤੀ",time:"ਹਰ ਸਵਾਲ ਦਾ ਸਮਾਂ (ਸਕਿੰਟ)",players:"ਖੇਡਣ ਦਾ ਤਰੀਕਾ",solo:"ਪੂਰੀ ਜਮਾਤ",duo:"ਦੋ ਟੀਮਾਂ",control:"ਜਵਾਬ ਦੇਣ ਦਾ ਤਰੀਕਾ",cam:"ਕੈਮਰਾ",touch:"ਟੱਚ / ਕੀਬੋਰਡ",
+ sens:"ਕੈਮਰੇ ਦੀ ਸੰਵੇਦਨਸ਼ੀਲਤਾ",privacy:"ਕੈਮਰੇ ਦੀ ਵੀਡੀਓ ਸਿਰਫ਼ ਇਸੇ ਡਿਵਾਈਸ ਉੱਤੇ ਵਰਤੀ ਜਾਂਦੀ ਹੈ। ਕੁਝ ਵੀ ਰਿਕਾਰਡ ਜਾਂ ਭੇਜਿਆ ਨਹੀਂ ਜਾਂਦਾ।",start:"ਸ਼ੁਰੂ ਕਰੋ",
+ yes:"ਸਹੀ",no:"ਗਲਤ",q:"ਸਵਾਲ",score:"ਅੰਕ",team:"ਟੀਮ",pause:"ਰੋਕੋ",resume:"ਜਾਰੀ ਰੱਖੋ",quit:"ਬਾਹਰ",full:"ਪੂਰੀ ਸਕ੍ਰੀਨ",read:"ਸਵਾਲ ਪੜ੍ਹੋ",soundOn:"ਆਵਾਜ਼: ਚਾਲੂ",soundOff:"ਆਵਾਜ਼: ਬੰਦ",
+ good:"ਬਿਲਕੁਲ ਸਹੀ!",bad:"ਇਹ ਸਹੀ ਨਹੀਂ।",late:"ਸਮਾਂ ਖ਼ਤਮ।",ans:"ਜਵਾਬ:",result:"ਨਤੀਜਾ",win:"ਜੇਤੂ:",tie:"ਬਰਾਬਰ",review:"ਚਰਚਾ ਲਈ ਸਵਾਲ",perfect:"ਸਾਰੇ ਸਵਾਲਾਂ ਦੇ ਜਵਾਬ ਸਹੀ ਹਨ।",again:"ਦੁਬਾਰਾ ਖੇਡੋ",settings:"ਸੈਟਿੰਗ ਬਦਲੋ",
+ ownHint:"ਕਿਸੇ ਵੀ ਭਾਸ਼ਾ ਵਿੱਚ ਆਪਣੇ ਕਥਨ ਲਿਖੋ। ਇਹ ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਸੰਭਾਲੇ ਜਾਂਦੇ ਹਨ।",add:"ਸਵਾਲ ਜੋੜੋ",ph:"ਕਥਨ ਇੱਥੇ ਲਿਖੋ",del:"ਮਿਟਾਓ",exp:"ਸਵਾਲ ਡਾਊਨਲੋਡ ਕਰੋ",imp:"ਸਵਾਲ ਅੱਪਲੋਡ ਕਰੋ",
+ ownEmpty:"ਪਹਿਲਾਂ ਅਧਿਆਪਕ ਦਾ ਘੱਟੋ-ਘੱਟ ਇੱਕ ਸਵਾਲ ਜੋੜੋ।",camFail:"ਕੈਮਰਾ ਨਹੀਂ ਖੁੱਲ੍ਹਿਆ। ਟੱਚ ਜਾਂ ਖੱਬੇ-ਸੱਜੇ ਤੀਰ ਵਾਲੀਆਂ ਕੀਆਂ ਨਾਲ ਜਵਾਬ ਦਿਓ।",badFile:"ਇਹ ਸਵਾਲਾਂ ਦੀ ਸਹੀ ਫ਼ਾਈਲ ਨਹੀਂ ਹੈ।",noVoice:"ਇਸ ਡਿਵਾਈਸ ਵਿੱਚ ਇਸ ਭਾਸ਼ਾ ਦੀ ਆਵਾਜ਼ ਨਹੀਂ ਹੈ।"},
+
+ar:{title:"صحيح أم خطأ؟",lead:"يجيب التلاميذ بالتلويح باليد أمام الكاميرا: الجهة اليسرى للصحيح واليمنى للخطأ.",
+ lang:"اللغة",subject:"المادة",all:"منوّع",math:"الرياضيات",sci:"العلوم",my:"ماليزيا",health:"الصحة",own:"أسئلة المعلم",
+ count:"عدد الأسئلة",time:"وقت كل سؤال (بالثواني)",players:"طريقة اللعب",solo:"الصف كله",duo:"فريقان",control:"طريقة الإجابة",cam:"الكاميرا",touch:"اللمس / لوحة المفاتيح",
+ sens:"حساسية الكاميرا",privacy:"تُعالَج صورة الكاميرا على هذا الجهاز فقط، ولا يُسجَّل شيء ولا يُرسَل.",start:"ابدأ",
+ yes:"صحيح",no:"خطأ",q:"السؤال",score:"النقاط",team:"الفريق",pause:"إيقاف مؤقت",resume:"متابعة",quit:"خروج",full:"ملء الشاشة",read:"اقرأ السؤال",soundOn:"الصوت: يعمل",soundOff:"الصوت: مغلق",
+ good:"أحسنتم!",bad:"إجابة غير صحيحة.",late:"انتهى الوقت.",ans:"الإجابة:",result:"النتيجة",win:"الفائز:",tie:"تعادل",review:"أسئلة للمناقشة",perfect:"كل الإجابات صحيحة.",again:"العب مرة أخرى",settings:"تغيير الإعدادات",
+ ownHint:"اكتب عباراتك بأي لغة. تُحفظ الأسئلة في هذا المتصفح.",add:"أضف سؤالًا",ph:"اكتب العبارة هنا",del:"حذف",exp:"تنزيل الأسئلة",imp:"رفع الأسئلة",
+ ownEmpty:"أضف سؤالًا واحدًا على الأقل أولًا.",camFail:"تعذّر فتح الكاميرا. أجب باللمس أو بسهمي اليسار واليمين.",badFile:"هذا ليس ملف أسئلة صالحًا.",noVoice:"لا يوجد في هذا الجهاز صوت لهذه اللغة."}
+};
+
+/* =====================================================================
+   2. BANK SOALAN: [jawapan, ms, jawi, en, zh, ta, pa, ar]
+   ===================================================================== */
+const QL = ["ms","jawi","en","zh","ta","pa","ar"];
+const BANK = {
+math:[
+[1,"7 × 8 = 56","7 × 8 = 56","7 × 8 = 56","7 × 8 = 56","7 × 8 = 56","7 × 8 = 56","7 × 8 = 56"],
+[0,"Segi tiga mempunyai empat sisi.","سݢي تيݢ ممڤوڽاءي امڤت سيسي.","A triangle has four sides.","三角形有四条边。","முக்கோணத்திற்கு நான்கு பக்கங்கள் உள்ளன.","ਤਿਕੋਣ ਦੀਆਂ ਚਾਰ ਭੁਜਾਵਾਂ ਹੁੰਦੀਆਂ ਹਨ।","للمثلث أربعة أضلاع."],
+[1,"1 kilometer sama dengan 1000 meter.","1 کيلوميتر سام دڠن 1000 ميتر.","1 kilometre equals 1000 metres.","1公里等于1000米。","1 கிலோமீட்டர் 1000 மீட்டருக்குச் சமம்.","1 ਕਿਲੋਮੀਟਰ 1000 ਮੀਟਰ ਦੇ ਬਰਾਬਰ ਹੁੰਦਾ ਹੈ।","الكيلومتر الواحد يساوي 1000 متر."],
+[0,"45 ialah nombor genap.","45 اياله نومبور ݢنڤ.","45 is an even number.","45是偶数。","45 ஓர் இரட்டை எண்.","45 ਇੱਕ ਜਿਸਤ ਸੰਖਿਆ ਹੈ।","العدد 45 عدد زوجي."],
+[1,"Separuh daripada 90 ialah 45.","سڤاروه درڤد 90 اياله 45.","Half of 90 is 45.","90的一半是45。","90-இல் பாதி 45.","90 ਦਾ ਅੱਧਾ 45 ਹੁੰਦਾ ਹੈ।","نصف العدد 90 هو 45."],
+[0,"100 − 37 = 73","100 − 37 = 73","100 − 37 = 73","100 − 37 = 73","100 − 37 = 73","100 − 37 = 73","100 − 37 = 73"]],
+sci:[
+[1,"Matahari ialah sebuah bintang.","ماتهاري اياله سبواه بينتڠ.","The Sun is a star.","太阳是一颗恒星。","சூரியன் ஒரு நட்சத்திரம்.","ਸੂਰਜ ਇੱਕ ਤਾਰਾ ਹੈ।","الشمس نجم."],
+[0,"Ikan emas bernafas menggunakan paru-paru.","ايکن امس برنفس مڠݢوناکن ڤارو-ڤارو.","Goldfish breathe with lungs.","金鱼用肺呼吸。","தங்கமீன் நுரையீரல் மூலம் சுவாசிக்கிறது.","ਸੁਨਹਿਰੀ ਮੱਛੀ ਫੇਫੜਿਆਂ ਨਾਲ ਸਾਹ ਲੈਂਦੀ ਹੈ।","تتنفس السمكة الذهبية بالرئتين."],
+[1,"Air tulen membeku pada suhu 0°C.","اءير تولين ممبکو ڤد سوهو 0°C.","Pure water freezes at 0°C.","纯水在0°C时结冰。","தூய நீர் 0°C வெப்பநிலையில் உறைகிறது.","ਸ਼ੁੱਧ ਪਾਣੀ 0°C ਉੱਤੇ ਜੰਮਦਾ ਹੈ।","يتجمد الماء النقي عند درجة 0°C."],
+[0,"Kelawar ialah sejenis burung.","کلاور اياله سجنيس بوروڠ.","A bat is a kind of bird.","蝙蝠是一种鸟。","வௌவால் ஒரு வகைப் பறவை.","ਚਮਗਿੱਦੜ ਇੱਕ ਕਿਸਮ ਦਾ ਪੰਛੀ ਹੈ।","الخفاش نوع من الطيور."],
+[1,"Tumbuhan hijau memerlukan cahaya untuk membuat makanan.","تومبوهن هيجاو ممرلوکن چهاي اونتوق ممبوات ماکنن.","Green plants need light to make food.","绿色植物需要光来制造食物。","பச்சைத் தாவரங்கள் உணவு தயாரிக்க ஒளி தேவை.","ਹਰੇ ਪੌਦਿਆਂ ਨੂੰ ਭੋਜਨ ਬਣਾਉਣ ਲਈ ਰੌਸ਼ਨੀ ਚਾਹੀਦੀ ਹੈ।","تحتاج النباتات الخضراء إلى الضوء لصنع غذائها."],
+[0,"Bulan menghasilkan cahayanya sendiri.","بولن مڠحاصيلکن چهايڽ سنديري.","The Moon makes its own light.","月球自己会发光。","நிலா தன் சொந்த ஒளியை உருவாக்குகிறது.","ਚੰਦਰਮਾ ਆਪਣੀ ਰੌਸ਼ਨੀ ਆਪ ਪੈਦਾ ਕਰਦਾ ਹੈ।","يُنتج القمر ضوءه بنفسه."]],
+my:[
+[1,"Tanah Melayu merdeka pada 31 Ogos 1957.","تانه ملايو مرديک ڤد 31 اوݢوس 1957.","Malaya became independent on 31 August 1957.","马来亚于1957年8月31日独立。","மலாயா 1957 ஆகஸ்டு 31 அன்று சுதந்திரம் அடைந்தது.","ਮਲਾਇਆ 31 ਅਗਸਤ 1957 ਨੂੰ ਆਜ਼ਾਦ ਹੋਇਆ।","استقلت مالايا في 31 أغسطس 1957."],
+[1,"Malaysia mempunyai 13 buah negeri.","مليسيا ممڤوڽاءي 13 بواه نݢري.","Malaysia has 13 states.","马来西亚有13个州。","மலேசியாவில் 13 மாநிலங்கள் உள்ளன.","ਮਲੇਸ਼ੀਆ ਦੇ 13 ਰਾਜ ਹਨ।","في ماليزيا 13 ولاية."],
+[0,"Bunga kebangsaan Malaysia ialah bunga ros.","بوڠا کبڠساءن مليسيا اياله بوڠا روس.","Malaysia's national flower is the rose.","马来西亚的国花是玫瑰。","மலேசியாவின் தேசிய மலர் ரோஜா.","ਮਲੇਸ਼ੀਆ ਦਾ ਰਾਸ਼ਟਰੀ ਫੁੱਲ ਗੁਲਾਬ ਹੈ।","الزهرة الوطنية لماليزيا هي الوردة."],
+[1,"Kuala Lumpur ialah ibu negara Malaysia.","کوالا لومڤور اياله ايبو نݢارا مليسيا.","Kuala Lumpur is the capital of Malaysia.","吉隆坡是马来西亚的首都。","மலேசியாவின் தலைநகரம் கோலாலம்பூர்.","ਕੁਆਲਾਲੰਪੁਰ ਮਲੇਸ਼ੀਆ ਦੀ ਰਾਜਧਾਨੀ ਹੈ।","كوالالمبور هي عاصمة ماليزيا."],
+[0,"Gunung Kinabalu terletak di Johor.","ݢونوڠ کينابالو ترلتق د جوهر.","Mount Kinabalu is in Johor.","京那巴鲁山位于柔佛。","கினபாலு மலை ஜொகூரில் உள்ளது.","ਕਿਨਾਬਾਲੂ ਪਹਾੜ ਜੋਹੋਰ ਵਿੱਚ ਹੈ।","يقع جبل كينابالو في جوهور."],
+[0,"Jalur Gemilang mempunyai 10 jalur.","جالور ݢميلڠ ممڤوڽاءي 10 جالور.","The Malaysian flag has 10 stripes.","马来西亚国旗有10道条纹。","மலேசியக் கொடியில் 10 கோடுகள் உள்ளன.","ਮਲੇਸ਼ੀਆ ਦੇ ਝੰਡੇ ਉੱਤੇ 10 ਪੱਟੀਆਂ ਹਨ।","في علم ماليزيا 10 خطوط."]],
+health:[
+[1,"Kita perlu mencuci tangan dengan sabun sebelum makan.","کيت ڤرلو منچوچي تاڠن دڠن سابون سبلوم ماکن.","We should wash our hands with soap before eating.","吃东西前应该用肥皂洗手。","சாப்பிடுவதற்கு முன் சோப்பால் கைகளைக் கழுவ வேண்டும்.","ਖਾਣ ਤੋਂ ਪਹਿਲਾਂ ਸਾਬਣ ਨਾਲ ਹੱਥ ਧੋਣੇ ਚਾਹੀਦੇ ਹਨ।","علينا أن نغسل أيدينا بالصابون قبل الأكل."],
+[0,"Memberus gigi sekali seminggu sudah mencukupi.","ممبروس ݢيݢي سکالي سميڠݢو سوده منچوکوڤي.","Brushing your teeth once a week is enough.","一星期刷一次牙就够了。","வாரம் ஒருமுறை பல் துலக்கினால் போதும்.","ਹਫ਼ਤੇ ਵਿੱਚ ਇੱਕ ਵਾਰ ਦੰਦ ਸਾਫ਼ ਕਰਨਾ ਕਾਫ਼ੀ ਹੈ।","يكفي تنظيف الأسنان مرة واحدة في الأسبوع."],
+[1,"Sayur-sayuran dan buah-buahan baik untuk kesihatan.","سايور-سايورن دان بواه-بواهن باءيق اونتوق کصيحتن.","Vegetables and fruit are good for our health.","蔬菜和水果有益健康。","காய்கறிகளும் பழங்களும் உடல்நலத்திற்கு நல்லவை.","ਸਬਜ਼ੀਆਂ ਅਤੇ ਫਲ ਸਿਹਤ ਲਈ ਚੰਗੇ ਹਨ।","الخضروات والفواكه مفيدة للصحة."],
+[0,"Kita boleh melintas ketika lampu pejalan kaki berwarna merah.","کيت بوليه ملينتس کتيک لمڤو ڤجالن کاکي برورنا ميره.","We may cross when the pedestrian light is red.","行人灯是红色时可以过马路。","பாதசாரி விளக்கு சிவப்பாக இருக்கும்போது சாலையைக் கடக்கலாம்.","ਪੈਦਲ ਯਾਤਰੀਆਂ ਦੀ ਬੱਤੀ ਲਾਲ ਹੋਣ ਉੱਤੇ ਸੜਕ ਪਾਰ ਕਰ ਸਕਦੇ ਹਾਂ।","يمكننا عبور الشارع عندما تكون إشارة المشاة حمراء."],
+[1,"Jantung mengepam darah ke seluruh badan.","جنتوڠ مڠڤم داره ک سلوروه بادن.","The heart pumps blood around the body.","心脏把血液输送到全身。","இதயம் உடல் முழுவதும் இரத்தத்தைச் செலுத்துகிறது.","ਦਿਲ ਸਾਰੇ ਸਰੀਰ ਵਿੱਚ ਖੂਨ ਪੰਪ ਕਰਦਾ ਹੈ।","يضخ القلب الدم إلى جميع أنحاء الجسم."],
+[0,"Tidur lewat setiap malam baik untuk badan.","تيدور ليوت ستياڤ مالم باءيق اونتوق بادن.","Sleeping late every night is good for the body.","每晚熬夜对身体有益。","தினமும் இரவில் தாமதமாகத் தூங்குவது உடலுக்கு நல்லது.","ਹਰ ਰਾਤ ਦੇਰ ਨਾਲ ਸੌਣਾ ਸਰੀਰ ਲਈ ਚੰਗਾ ਹੈ।","السهر كل ليلة مفيد للجسم."]]
+};
+
+/* =====================================================================
+   3. TETAPAN
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const store = {
+  get(k,d){ try{ return JSON.parse(localStorage.getItem(k)) ?? d }catch{ return d } },
+  set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)) }catch{} }
+};
+const S = Object.assign({lang:"ms",subject:"all",count:6,time:20,players:"solo",control:"cam",sens:6,mute:false}, store.get("bs-set",{}));
+if(!T[S.lang]) S.lang = "ms";
+const cleanRows = a => (Array.isArray(a)?a:[]).filter(r=>r && typeof r.x==="string").slice(0,300).map(r=>({x:r.x.slice(0,300),a:!!r.a}));
+let mine = cleanRows(store.get("bs-own",[]));
+const t = k => T[S.lang][k] ?? T.ms[k];
+const save = () => store.set("bs-set",S);
+
+function chips(box,key,opts){
+  const el = $(box); el.replaceChildren();
+  for(const [v,label,lang] of opts){
+    const l=document.createElement("label"), i=document.createElement("input"), s=document.createElement("span");
+    i.type="radio"; i.name=key; i.checked = S[key]===v; s.textContent=label; if(lang) s.lang=lang;
+    i.onchange=()=>{ S[key]=v; save(); if(key==="lang"){ paint(); $(box).querySelector(":checked").focus(); } $("camOpt").hidden = S.control!=="cam"; };
+    l.append(i,s); el.append(l);
+  }
+}
+function paint(){
+  const L = LANGS.find(l=>l[0]===S.lang), H=document.documentElement;
+  H.lang=L[2]; H.dir=RTL.includes(S.lang)?"rtl":"ltr"; document.title=t("title");
+  document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));
+  $("draft").hidden = !DRAFT.includes(S.lang);
+  chips("cLang","lang",LANGS);
+  chips("cSubject","subject",["all","math","sci","my","health","own"].map(k=>[k,t(k)]));
+  chips("cCount","count",[6,12,24].map(n=>[n,n]));
+  chips("cTime","time",[10,20,30,60].map(n=>[n,n]));
+  chips("cPlayers","players",[["solo",t("solo")],["duo",t("duo")]]);
+  chips("cControl","control",[["cam",t("cam")],["touch",t("touch")]]);
+  $("camOpt").hidden = S.control!=="cam"; $("sens").value=S.sens; $("mute").textContent=t(S.mute?"soundOff":"soundOn");
+  drawRows();
+}
+function drawRows(){
+  $("rows").replaceChildren(...mine.map((r,n)=>{
+    const d=document.createElement("div"), i=document.createElement("input"), s=document.createElement("select"), b=document.createElement("button");
+    d.className="row"; i.value=r.x; i.dir="auto"; i.maxLength=300; i.placeholder=t("ph"); i.setAttribute("aria-label",t("q")+" "+(n+1));
+    i.oninput=()=>{ r.x=i.value; store.set("bs-own",mine) };
+    s.add(new Option(t("yes"),"1")); s.add(new Option(t("no"),"0")); s.value=r.a?"1":"0"; s.setAttribute("aria-label",t("ans"));
+    s.onchange=()=>{ r.a=s.value==="1"; store.set("bs-own",mine) };
+    b.className="btn"; b.textContent=t("del"); b.onclick=()=>{ mine.splice(n,1); store.set("bs-own",mine); drawRows() };
+    d.append(i,s,b); return d;
+  }));
+}
+let toastId;
+function toast(m){ $("toast").textContent=m; $("toast").hidden=false; clearTimeout(toastId); toastId=setTimeout(()=>$("toast").hidden=true,5500) }
+
+$("sens").oninput=e=>{ S.sens=+e.target.value; save() };
+$("add").onclick=()=>{ mine.push({x:"",a:true}); drawRows(); $("rows").lastChild.querySelector("input").focus() };
+$("exp").onclick=()=>{
+  const a=document.createElement("a"), u=URL.createObjectURL(new Blob([JSON.stringify(mine,null,1)],{type:"application/json"}));
+  a.href=u; a.download="soalan-betul-salah.json"; a.click(); setTimeout(()=>URL.revokeObjectURL(u),1000);
+};
+$("imp").onclick=()=>$("file").click();
+$("file").onchange=async e=>{
+  const f=e.target.files[0]; e.target.value=""; if(!f) return;
+  try{ const r=cleanRows(JSON.parse(await f.text())); if(!r.length) throw 0; mine=mine.concat(r); store.set("bs-own",mine); drawRows() }catch{ toast(t("badFile")) }
+};
+
+/* =====================================================================
+   4. BUNYI DAN SUARA
+   ===================================================================== */
+let ac;
+function beep(notes){
+  if(S.mute) return;
+  try{
+    ac ??= new AudioContext(); ac.resume();
+    notes.forEach((f,i)=>{ const o=ac.createOscillator(), g=ac.createGain(), at=ac.currentTime+i*.12;
+      o.type="triangle"; o.frequency.value=f; g.gain.setValueAtTime(.2,at); g.gain.exponentialRampToValueAtTime(.001,at+.22);
+      o.connect(g).connect(ac.destination); o.start(at); o.stop(at+.24); });
+  }catch{}
+}
+function speak(){
+  const q=G?.list[G.i]; if(!q || !window.speechSynthesis) return toast(t("noVoice"));
+  const malay=["ms","jawi","iba","dtp"].includes(S.lang);
+  const want = malay ? ["ms","id"] : [S.lang];
+  const vs=speechSynthesis.getVoices(); let v;
+  for(const w of want) v ??= vs.find(x=>x.lang.toLowerCase().startsWith(w));
+  if(!v) return toast(t("noVoice"));
+  const u=new SpeechSynthesisUtterance(q.x ?? (malay?q.t.ms:q.t[S.lang])); u.voice=v; u.lang=v.lang; u.rate=.9;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+
+/* =====================================================================
+   5. KAMERA: mengesan gerakan di zon kiri dan kanan.
+   Setiap bingkai dikecilkan, dibanding dengan bingkai sebelumnya, lalu dibuang.
+   ===================================================================== */
+const W=64,Hh=48, cv=document.createElement("canvas"); cv.width=W; cv.height=Hh;
+const cx=cv.getContext("2d",{willReadFrequently:true});
+let stream=null, prev=null;
+async function openCam(){
+  if(!navigator.mediaDevices?.getUserMedia) throw new Error("no camera");
+  return navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},facingMode:"user"},audio:false});
+}
+function closeCam(){ stream?.getTracks().forEach(x=>x.stop()); stream=null; prev=null; $("vid").srcObject=null }
+function motion(){
+  const v=$("vid"); if(v.readyState<2) return [0,0];
+  cx.setTransform(-1,0,0,1,W,0); cx.drawImage(v,0,0,W,Hh);          // imej cermin
+  const d=cx.getImageData(0,0,W,Hh).data, now=new Uint8Array(W*Hh); let l=0,r=0;
+  for(let i=0;i<now.length;i++){
+    now[i]=(d[i*4]*3+d[i*4+1]*6+d[i*4+2])/10;
+    if(prev && Math.abs(now[i]-prev[i])>24){ const x=i%W; if(x<W*.4) l++; else if(x>=W*.6) r++; }
+  }
+  prev=now; const area=W*.4*Hh; return [l/area,r/area];
+}
+
+/* =====================================================================
+   6. PERMAINAN
+   ===================================================================== */
+let G=null, raf=0, lastSample=0;
+const show = id => ["setup","game","end"].forEach(x=>$(x).hidden=x!==id);
+const shuffle = a => { for(let i=a.length-1;i>0;i--){ const j=Math.random()*(i+1)|0; [a[i],a[j]]=[a[j],a[i]] } return a };
+// Kekalkan ungkapan matematik dari kiri ke kanan dalam teks Jawi dan Arab
+const text = q => (q.x ?? q.t[S.lang] ?? q.t.ms).replace(/\d+(?:\s*[×+−÷=\/-]\s*\d+)+|\d+°C/g,"\u2066$&\u2069");
+
+function makeList(){
+  const from = k => BANK[k].map(r=>({a:!!r[0],t:Object.fromEntries(QL.map((l,i)=>[l,r[i+1]]))}));
+  let list = S.subject==="own" ? mine.filter(r=>r.x.trim()).map(r=>({x:r.x.trim(),a:r.a}))
+    : S.subject==="all" ? Object.keys(BANK).flatMap(from) : from(S.subject);
+  list = shuffle(list).slice(0,S.count);
+  if(S.players==="duo" && list.length>1 && list.length%2) list.pop();   // giliran sama banyak
+  return list;
+}
+let starting=false;
+async function start(){
+  if(starting) return;
+  const list=makeList();
+  if(!list.length){ toast(t("ownEmpty")); $("own").scrollIntoView({behavior:"smooth"}); return }
+  starting=true; closeCam();
+  if(S.control==="cam"){
+    try{ stream=await openCam(); $("vid").srcObject=stream; await $("vid").play() }
+    catch{ closeCam(); toast(t("camFail")) }
+  }
+  starting=false;
+  $("vid").hidden=!stream; $("arena").classList.toggle("cam",!!stream);
+  G={list,i:-1,score:[0,0],duo:S.players==="duo",miss:[],phase:"count",left:3,paused:false,m:[0,0],e:[0,0]};
+  show("game"); $("q").textContent=t("title"); $("fb").textContent=""; $("tick").style.transform="scaleX(1)"; resetZones(); hud(); beep([440]);
+  last=performance.now(); cancelAnimationFrame(raf); raf=requestAnimationFrame(loop);
+}
+function resetZones(){ for(const z of [$("zT"),$("zF")]) z.classList.remove("right","dim"); G.m=[0,0]; meters() }
+function meters(){ [$("zT"),$("zF")].forEach((z,i)=>z.firstElementChild.style.transform=`scaleY(${G.m[i]})`) }
+function hud(){
+  $("num").textContent=`${t("q")} ${Math.max(1,G.i+1)}/${G.list.length}`;
+  $("s0").textContent=G.duo?`${t("team")} 1: ${G.score[0]}`:`${t("score")}: ${G.score[0]}`;
+  $("s1").textContent=`${t("team")} 2: ${G.score[1]}`; $("s1").hidden=!G.duo;
+  const turn=Math.max(0,G.i)%2; $("s0").classList.toggle("on",G.duo&&turn===0); $("s1").classList.toggle("on",G.duo&&turn===1);
+  $("pause").textContent=t(G.paused?"resume":"pause");
+  $("over").hidden=!(G.paused||G.phase==="count"); $("over").textContent=G.paused?t("pause"):Math.ceil(G.left);
+}
+function next(){
+  if(++G.i>=G.list.length) return finish();
+  G.phase="ask"; G.left=S.time; G.grace=1.5; resetZones();
+  $("q").textContent=text(G.list[G.i]); $("fb").textContent=G.duo?`${t("team")} ${G.i%2+1}`:""; hud();
+}
+function answer(v){
+  if(!G||G.paused||G.phase!=="ask") return;
+  const q=G.list[G.i], ok=v===q.a; G.phase="show"; G.left=4;
+  if(ok) G.score[G.duo?G.i%2:0]++; else G.miss.push(q);
+  G.m=[v===true?1:0,v===false?1:0]; meters();
+  const [r,w]=q.a?["zT","zF"]:["zF","zT"]; $(r).classList.add("right"); $(w).classList.add("dim");
+  $("fb").textContent=(v===null?t("late"):t(ok?"good":"bad"))+(ok?"":` ${t("ans")} ${t(q.a?"yes":"no")}`);
+  beep(ok?[523,659,784]:[294,220]); hud();
+}
+let last=0;
+function loop(now){
+  if(!G) return;
+  raf=requestAnimationFrame(loop);
+  const dt=Math.min(.1,(now-last)/1000); last=now;
+  if(G.paused) return;
+  const was=Math.ceil(G.left); G.left-=dt;
+  if(G.phase==="count"){
+    if(G.left<=0) return next();
+    if(Math.ceil(G.left)!==was){ hud(); beep([440]) }
+    return;
+  }
+  if(G.phase==="show"){ if(G.left<=0) next(); return }
+  $("tick").style.transform=`scaleX(${Math.max(0,G.left/S.time)})`;
+  G.grace-=dt;
+  if(stream){
+    if(now-lastSample>80){ G.e=motion(); lastSample=now }
+    const need=.13-S.sens*.011, [l,r]=G.e;                            // kepekaan 1..10
+    const hit = G.grace>0 ? -1 : l>need&&l>r*1.6 ? 0 : r>need&&r>l*1.6 ? 1 : -1;
+    for(const k of [0,1]) G.m[k]=Math.max(0,Math.min(1,G.m[k]+(k===hit?dt/1.1:-dt*.5)));
+    meters();
+    if(G.m[0]>=1) return answer(true);
+    if(G.m[1]>=1) return answer(false);
+  }
+  if(G.left<=0) answer(null);
+}
+function stop(){ cancelAnimationFrame(raf); closeCam(); window.speechSynthesis?.cancel(); G=null }
+function finish(){
+  const g=G, [a,b]=g.score, box=$("eScore"); stop(); show("end"); box.replaceChildren();
+  $("eTitle").textContent = !g.duo?t("result"): a===b?t("tie"):`${t("win")} ${t("team")} ${a>b?1:2}`;
+  const big=n=>{ const p=document.createElement("p"); p.className="big"; p.dir="ltr"; p.textContent=n; return p };
+  if(g.duo){
+    const w=document.createElement("div"); w.className="teams";
+    g.score.forEach((s,i)=>{ const d=document.createElement("div"); d.append(`${t("team")} ${i+1}`,big(s)); w.append(d) }); box.append(w);
+  }else box.append(big(`${a}/${g.list.length}`));
+  $("eHead").textContent=t(g.miss.length?"review":"perfect");
+  $("eList").replaceChildren(...g.miss.map(q=>{
+    const li=document.createElement("li"), s=document.createElement("bdi"), k=document.createElement("b");
+    s.textContent=text(q); k.textContent=t(q.a?"yes":"no"); if(!q.a) k.className="n"; li.append(s," ",k); return li;
+  }));
+  beep([523,659,784,1047]); scrollTo(0,0);
+}
+function togglePause(){ if(!G) return; G.paused=!G.paused; prev=null; G.e=[0,0]; hud() }
+
+$("start").onclick=start; $("again").onclick=start;
+$("back").onclick=()=>show("setup");
+$("quit").onclick=()=>{ stop(); if(document.fullscreenElement) document.exitFullscreen(); show("setup") };
+$("zT").onclick=()=>answer(true); $("zF").onclick=()=>answer(false);
+$("pause").onclick=togglePause; $("read").onclick=speak;
+$("mute").onclick=()=>{ S.mute=!S.mute; save(); $("mute").textContent=t(S.mute?"soundOff":"soundOn") };
+$("full").onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>{});
+addEventListener("keydown",e=>{
+  if(!G) return;
+  if(e.key==="ArrowLeft") answer(true); else if(e.key==="ArrowRight") answer(false);
+  else if(e.key===" " && e.target.tagName!=="BUTTON"){ e.preventDefault(); togglePause() }
+});
+window.speechSynthesis?.getVoices();
+paint();
+</script>
+</body>
+</html>
