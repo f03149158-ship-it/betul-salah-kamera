@@ -60,25 +60,33 @@ dialog::backdrop{background:#1d355780}
 dialog p{font-size:1.15rem}
 
 /* ---------- Permainan ---------- */
-#game{height:100vh;height:100dvh;display:grid;grid-template-rows:auto auto minmax(0,1fr);background:linear-gradient(var(--grass) 0 0) bottom/100% 1.5rem no-repeat,linear-gradient(var(--dirt) 0 0) bottom/100% 0 no-repeat,linear-gradient(#a8dbff,#e2f5ff)}
-.bar{display:flex;flex-wrap:wrap;gap:.4rem .9rem;align-items:center;padding:.6rem 1rem;font-weight:700}
+#game{position:relative;height:100vh;height:100dvh;overflow:hidden;background:var(--sky)}
+.bar,.board{position:relative;z-index:4;pointer-events:none}
+.bar button{pointer-events:auto}
+.bar{display:flex;flex-wrap:wrap;gap:.4rem .7rem;align-items:center;padding:.8rem 1rem .6rem;font-weight:700}
+.bar>span:not(.sp){background:#fff;border-radius:3px;box-shadow:var(--bevel);padding:.4rem .9rem}
 .bar .sp{flex:1}
 .bar button{background:#fff;color:#24588a;border-radius:3px;box-shadow:var(--bevel);padding:.4rem .95rem;font-weight:700}
 .bar button:hover{background:var(--sky2)}
-.team.on{background:var(--sun);border-radius:3px;box-shadow:var(--bevel);padding:.2rem .9rem}
-.ask{text-align:center;padding:.3rem clamp(1rem,5vw,5rem) .8rem;min-height:9.5rem;display:flex;flex-direction:column;justify-content:center;align-items:center}
-#q{font-size:clamp(1.55rem,3.9vw,3.6rem);font-weight:800;line-height:1.25;text-wrap:balance}
+.bar>.team.on{background:var(--sun)}
+/* Soalan terapung di atas kamera, di tengah dua kotak jawapan */
+.board{width:min(70rem,calc(100% - 1.5rem));margin:0 auto;--o:#14294a;
+  text-shadow:3px 0 var(--o),-3px 0 var(--o),0 3px var(--o),0 -3px var(--o),2px 2px var(--o),-2px 2px var(--o),2px -2px var(--o),-2px -2px var(--o),0 5px 12px #000a}
+.ask{text-align:center;padding:.3rem .5rem .6rem}
+#q{color:#fff;font-size:clamp(1.5rem,3.7vw,3.5rem);font-weight:800;line-height:1.25;text-wrap:balance}
 :lang(ms-Arab) #q,:lang(ar) #q,:lang(ta) #q,:lang(pa) #q{line-height:1.6}
-#fb{font-size:clamp(1.15rem,2vw,1.8rem);font-weight:700;color:#24588a;min-height:1.8em}
-.time{height:18px;margin:0 1rem .8rem;border:3px solid #fff;background:#fff;direction:ltr;overflow:hidden}
+#fb{font-size:clamp(1.25rem,2.2vw,2rem);font-weight:800;color:var(--sun)}
+#fb:empty{display:none}
+.time{height:14px;width:min(34rem,80%);margin:0 auto;border:3px solid #fff;background:#14294a99;direction:ltr;overflow:hidden}
 .time i{display:block;height:100%;background:linear-gradient(#ffffff59 0 5px,#0000 5px),#3f9be6;transform-origin:left}
-.arena{position:relative;direction:ltr;display:grid;grid-template-columns:1fr 1fr;overflow:hidden;margin:0 1rem 1rem;border:8px solid #fff;box-shadow:0 0 0 3px var(--deep);background:#fff}
+.arena{position:absolute;inset:0;direction:ltr;display:grid;grid-template-columns:1fr 1fr;overflow:hidden;background:#fff}
 .arena video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
 .zone{position:relative;background:none;color:var(--ink);overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:1rem 1rem 1.6rem;transition:opacity .25s}
 .zone::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,#ffffff40 0 4px,#0000 4px 64px),repeating-linear-gradient(#ffffff40 0 4px,#0000 4px 64px),var(--c)}
 /* Video kamera dibiarkan jernih: tiada lapisan warna di atasnya */
 .cam .zone::before{background:none;border:10px solid var(--c)}
-#res{position:absolute;top:1rem;left:50%;transform:translateX(-50%);z-index:2;background:#fff;padding:.1rem .7rem;font-size:.85rem;font-weight:700}
+.cam .zone.t::before{border-right:0}.cam .zone.f::before{border-left:0}
+#res{position:absolute;bottom:.5rem;left:50%;transform:translateX(-50%);z-index:2;background:#fff;padding:.1rem .7rem;font-size:.85rem;font-weight:700}
 .zone.t{--c:var(--blue);border-right:4px solid #fff}
 .zone.f{--c:var(--pink);border-left:4px solid #fff}
 .zone .fill{position:absolute;inset:auto 0 0;height:0;background:repeating-linear-gradient(#fff0 0 10px,#ffffff38 10px 12px),linear-gradient(rgb(var(--m)/.62),rgb(var(--m)/.38))}
@@ -113,7 +121,7 @@ dialog p{font-size:1.15rem}
   .hero{position:relative;height:19rem}
   .pair{grid-template-columns:1fr}
   .bar{font-size:.92rem;gap:.35rem .5rem;padding:.5rem}.bar button{padding:.3rem .65rem}
-  .time{margin-inline:.5rem}.arena{margin:0 .5rem .5rem}
+  #res{display:none}
   .zone{padding:.6rem .5rem 1rem}.zone .tag{padding:.35rem .8rem;gap:.45rem}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -173,7 +181,7 @@ dialog p{font-size:1.15rem}
     <button id="full" data-t="full"></button>
     <button id="quit" data-t="quit"></button>
   </div>
-  <div>
+  <div class="board">
     <div class="ask"><p id="q" dir="auto"></p><p id="fb" aria-live="polite"></p></div>
     <div class="time"><i id="tick"></i></div>
   </div>
@@ -530,12 +538,12 @@ function motion(){
   const vw=v.videoWidth, vh=v.videoHeight, k=Math.max(v.clientWidth/vw,v.clientHeight/vh)||1;   // potongan sama seperti di skrin
   const sw=Math.min(vw,(v.clientWidth||vw)/k), sh=Math.min(vh,(v.clientHeight||vh)/k);
   cx.drawImage(v,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,W,Hh);
-  const d=cx.getImageData(0,0,W,Hh).data, now=new Uint8Array(W*Hh); let l=0,r=0;
-  for(let i=0;i<now.length;i++){
-    now[i]=(d[i*4]*3+d[i*4+1]*6+d[i*4+2])/10;
-    if(prev && Math.abs(now[i]-prev[i])>24){ const x=i%W; if(x<W*.4) l++; else if(x>=W*.6) r++; }
+  const d=cx.getImageData(0,0,W,Hh).data, lim=28-S.sens; let l=0,r=0;       // banding warna, bukan kecerahan sahaja
+  if(prev) for(let i=0;i<d.length;i+=4){
+    const x=(i>>2)%W; if(x>=W*.4&&x<W*.6) continue;
+    if(Math.max(Math.abs(d[i]-prev[i]),Math.abs(d[i+1]-prev[i+1]),Math.abs(d[i+2]-prev[i+2]))>lim){ if(x<W*.4) l++; else r++ }
   }
-  prev=now; const area=W*.4*Hh; return [l/area,r/area];
+  prev=d; const area=W*.4*Hh; return [l/area,r/area];
 }
 
 /* =====================================================================
