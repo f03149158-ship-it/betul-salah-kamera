@@ -81,8 +81,12 @@ dialog p{font-size:1.15rem}
 #res{position:absolute;top:1rem;left:50%;transform:translateX(-50%);z-index:2;background:#fff;padding:.1rem .7rem;font-size:.85rem;font-weight:700}
 .zone.t{--c:var(--blue);border-right:4px solid #fff}
 .zone.f{--c:var(--pink);border-left:4px solid #fff}
-.zone .fill{position:absolute;top:10px;bottom:10px;width:clamp(1.3rem,2.6vw,2.4rem);clip-path:inset(100% 0 0);background:repeating-linear-gradient(#ffffff8c 0 5px,#0000 5px 26px,#1d355766 26px 30px),var(--m)}
-.zone.t .fill{left:10px;--m:#3f9be6}.zone.f .fill{right:10px;--m:#ff6f86}
+.zone .fill{position:absolute;inset:auto 0 0;height:0;background:repeating-linear-gradient(#fff0 0 10px,#ffffff38 10px 12px),linear-gradient(rgb(var(--m)/.62),rgb(var(--m)/.38))}
+.zone .fill::before{content:"";position:absolute;inset:-5px 0 auto;height:10px;background:#fff;box-shadow:0 0 14px 5px rgb(var(--m)),0 0 46px 16px rgb(var(--m)/.75)}
+.zone .fill::after{content:"";position:absolute;inset:-70px 0 auto;height:66px;background:linear-gradient(#fff0,rgb(var(--m)/.5))}
+.zone .fill.off{visibility:hidden}
+.arena.pick .fill{transition:height .45s ease-out}
+.zone.t{--m:30 144 240}.zone.f{--m:255 84 116}
 .zone .tag{position:relative;background:#fff;border-radius:3px;box-shadow:var(--bevel),0 0 0 3px var(--ink);padding:.5rem 1.5rem;display:flex;align-items:center;gap:.8rem;max-width:100%}
 .zone svg{width:clamp(1.8rem,4.5vw,4rem);height:auto;flex:none}
 .zone b{font-size:clamp(1.35rem,4.2vw,3.8rem);font-weight:800;line-height:1.35}
@@ -164,6 +168,7 @@ dialog p{font-size:1.15rem}
     <span id="num"></span><span id="s0" class="team"></span><span id="s1" class="team"></span><span class="sp"></span>
     <button id="read" data-t="read"></button>
     <button id="pause"></button>
+    <button id="music"></button>
     <button id="mute"></button>
     <button id="full" data-t="full"></button>
     <button id="quit" data-t="quit"></button>
@@ -277,6 +282,10 @@ ar:{title:"صحيح أم خطأ؟",lead:"يجيب التلاميذ بالتلو�
  ownEmpty:"أضف سؤالًا واحدًا على الأقل أولًا.",camFail:"تعذّر فتح الكاميرا. أجب باللمس أو بسهمي اليسار واليمين.",badFile:"هذا ليس ملف أسئلة صالحًا.",noVoice:"لا يوجد في هذا الجهاز صوت لهذه اللغة."}
 };
 
+// Butang muzik
+Object.entries({ms:["Muzik: buka","Muzik: tutup"],jawi:["موزيک: بوک","موزيک: توتوڤ"],en:["Music: on","Music: off"],zh:["音乐：开","音乐：关"],
+ ta:["இசை: ஆன்","இசை: ஆஃப்"],pa:["ਸੰਗੀਤ: ਚਾਲੂ","ਸੰਗੀਤ: ਬੰਦ"],ar:["الموسيقى: تعمل","الموسيقى: مغلقة"]}).forEach(([l,[a,b]])=>Object.assign(T[l],{musicOn:a,musicOff:b}));
+
 // Mesej kamera
 Object.entries({
  "ms": {
@@ -373,7 +382,7 @@ const store = {
   get(k,d){ try{ return JSON.parse(localStorage.getItem(k)) ?? d }catch{ return d } },
   set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)) }catch{} }
 };
-const S = Object.assign({lang:"ms",subject:"all",count:6,time:20,players:"solo",control:"cam",sens:6,mute:false}, store.get("bs-set",{}));
+const S = Object.assign({lang:"ms",subject:"all",count:6,time:20,players:"solo",control:"cam",sens:6,mute:false,quiet:false}, store.get("bs-set",{}));
 if(!T[S.lang]) S.lang = "ms";
 const cleanRows = a => (Array.isArray(a)?a:[]).filter(r=>r && typeof r.x==="string").slice(0,300).map(r=>({x:r.x.slice(0,300),a:!!r.a}));
 let mine = cleanRows(store.get("bs-own",[]));
@@ -400,7 +409,7 @@ function paint(){
   chips("cTime","time",[10,20,30,60].map(n=>[n,n]));
   chips("cPlayers","players",[["solo",t("solo")],["duo",t("duo")]]);
   chips("cControl","control",[["cam",t("cam")],["touch",t("touch")]]);
-  $("camOpt").hidden = S.control!=="cam"; $("sens").value=S.sens; $("mute").textContent=t(S.mute?"soundOff":"soundOn");
+  $("camOpt").hidden = S.control!=="cam"; $("sens").value=S.sens; $("mute").textContent=t(S.mute?"soundOff":"soundOn"); $("music").textContent=t(S.quiet?"musicOff":"musicOn");
   drawRows();
 }
 function drawRows(){
@@ -432,16 +441,65 @@ $("file").onchange=async e=>{
 /* =====================================================================
    4. BUNYI DAN SUARA
    ===================================================================== */
-let ac;
-function beep(notes){
-  if(S.mute) return;
-  try{
-    ac ??= new AudioContext(); ac.resume();
-    notes.forEach((f,i)=>{ const o=ac.createOscillator(), g=ac.createGain(), at=ac.currentTime+i*.12;
-      o.type="triangle"; o.frequency.value=f; g.gain.setValueAtTime(.2,at); g.gain.exponentialRampToValueAtTime(.001,at+.22);
-      o.connect(g).connect(ac.destination); o.start(at); o.stop(at+.24); });
-  }catch{}
+let ac, fxOut, muOut, hum, humGain, hiss;
+function audio(){
+  if(!ac){
+    ac=new AudioContext(); fxOut=ac.createGain(); muOut=ac.createGain(); muOut.gain.value=0; fxOut.connect(ac.destination); muOut.connect(ac.destination);
+    hiss=ac.createBuffer(1,ac.sampleRate,ac.sampleRate); const d=hiss.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+    hum=ac.createOscillator(); humGain=ac.createGain(); hum.type="triangle"; humGain.gain.value=0; hum.connect(humGain).connect(fxOut); hum.start();
+  }
+  if(ac.state==="suspended") ac.resume();
+  return ac;
 }
+// Satu nada: hz, masa mula, tempoh, kuat, jenis gelombang, hz akhir
+function note(out,hz,at,len,vol,type="triangle",to=hz){
+  const o=ac.createOscillator(), g=ac.createGain(); o.type=type; o.frequency.setValueAtTime(hz,at); if(to!==hz) o.frequency.exponentialRampToValueAtTime(to,at+len);
+  g.gain.setValueAtTime(.0001,at); g.gain.exponentialRampToValueAtTime(vol,at+.008); g.gain.exponentialRampToValueAtTime(.0001,at+len);
+  o.connect(g).connect(out); o.start(at); o.stop(at+len+.02);
+}
+function puff(out,at,len,vol,hz){
+  const s=ac.createBufferSource(), g=ac.createGain(), q=ac.createBiquadFilter(); s.buffer=hiss; q.type="highpass"; q.frequency.value=hz;
+  g.gain.setValueAtTime(vol,at); g.gain.exponentialRampToValueAtTime(.0001,at+len); s.connect(q).connect(g).connect(out); s.start(at,Math.random()*.5); s.stop(at+len);
+}
+const SFX={
+  click:a=>note(fxOut,700,a,.07,.1,"square",950),
+  count:a=>note(fxOut,440,a,.2,.25),
+  go:a=>{ note(fxOut,880,a,.4,.25); note(fxOut,1318,a,.4,.12) },
+  ask:a=>{ note(fxOut,523,a,.12,.12); note(fxOut,784,a+.09,.18,.12) },
+  tick:a=>note(fxOut,1100,a,.05,.16,"square",800),
+  scan:a=>note(fxOut,220,a,.42,.14,"triangle",920),
+  good:a=>{ [523,659,784,1047].forEach((n,i)=>{ note(fxOut,n,a+i*.09,.32,.22); note(fxOut,n*2,a+i*.09,.2,.06,"square") }); puff(fxOut,a+.3,.35,.05,5000) },
+  bad:a=>{ note(fxOut,330,a,.2,.2); note(fxOut,247,a+.17,.38,.2,"triangle",196) },
+  late:a=>[392,330,262].forEach((n,i)=>note(fxOut,n,a+i*.16,.26,.2)),
+  end:a=>{ [523,523,523,698,880,784,1047].forEach((n,i)=>note(fxOut,n,a+[0,.13,.26,.39,.6,.8,1][i],i===6?.9:.24,.22)); for(let i=0;i<46;i++) puff(fxOut,a+.9+i*.04+Math.random()*.03,.06,.09*(1-i/52),1500) }   // tepukan
+};
+function play(k,delay=0){ if(S.mute) return; try{ audio(); SFX[k](ac.currentTime+.01+delay) }catch{} }
+function scanTone(m,on){ if(!ac) return; const a=ac.currentTime; hum.frequency.setTargetAtTime(200+700*m,a,.03); humGain.gain.setTargetAtTime(on&&!S.mute?.09:0,a,.04) }
+
+// Lagu latar gubahan sendiri: 8 bar, C-G-Am-F, berulang
+const TUNE=[76,0,79,76,72,0,74,76, 74,0,71,74,79,0,0,74, 72,0,76,72,69,0,72,76, 77,0,76,74,72,0,69,72,
+            76,79,0,84,79,0,76,79, 83,0,79,74,71,0,74,79, 81,0,77,72,81,79,77,74, 79,0,74,71,74,0,79,0];
+const ROOT=[48,43,45,41,48,43,41,43], MINOR=[0,0,1,0,0,0,0,0], hz=n=>440*2**((n-69)/12), BEAT=.26;
+let muTimer=0, muStep=0, muNext=0;
+function musicOn(){
+  if(S.quiet||muTimer) return;
+  try{ audio() }catch{ return }
+  muNext=ac.currentTime+.08; muOut.gain.cancelScheduledValues(0); muOut.gain.setTargetAtTime(.5,ac.currentTime,.15);
+  muTimer=setInterval(()=>{
+    if(muNext<ac.currentTime) muNext=ac.currentTime+.05;
+    while(muNext<ac.currentTime+.4){
+      const i=muStep%64, b=i>>3, k=i%8, r=ROOT[b], a=muNext;
+      if(TUNE[i]){ note(muOut,hz(TUNE[i]),a,.34,.17); note(muOut,hz(TUNE[i]+12),a,.12,.04,"sine") }
+      if(k===0||k===3||k===6) note(muOut,hz(r),a,.3,.24);
+      if(k===2||k===6) for(const n of [12,MINOR[b]?15:16,19]) note(muOut,hz(r+n),a,.16,.05,"square");
+      if(k%4===0) note(muOut,150,a,.12,.3,"sine",50);
+      puff(muOut,a,k===4?.1:.035,k===4?.09:.035,k===4?1800:7000);
+      muStep++; muNext+=BEAT;
+    }
+  },100);
+}
+function musicOff(){ clearInterval(muTimer); muTimer=0; if(ac){ muOut.gain.cancelScheduledValues(0); muOut.gain.setTargetAtTime(0,ac.currentTime,.05) } }
+const duck=v=>{ if(muTimer) muOut.gain.setTargetAtTime(v,ac.currentTime,.1) };          // perlahankan lagu semasa soalan dibaca
 function speak(){
   const q=G?.list[G.i]; if(!q || !window.speechSynthesis) return toast(t("noVoice"));
   const malay=["ms","jawi","iba","dtp"].includes(S.lang);
@@ -450,6 +508,7 @@ function speak(){
   for(const w of want) v ??= vs.find(x=>x.lang.toLowerCase().startsWith(w));
   if(!v) return toast(t("noVoice"));
   const u=new SpeechSynthesisUtterance(q.x ?? (malay?q.t.ms:q.t[S.lang])); u.voice=v; u.lang=v.lang; u.rate=.9;
+  u.onstart=()=>duck(.1); u.onend=u.onerror=()=>duck(.5);
   speechSynthesis.cancel(); speechSynthesis.speak(u);
 }
 
@@ -513,11 +572,11 @@ async function start(noCam=false){
   starting=false;
   $("vid").hidden=!stream; $("res").hidden=!stream; $("res").textContent=`${$("vid").videoWidth} × ${$("vid").videoHeight}`; $("arena").classList.toggle("cam",!!stream);
   G={list,i:-1,score:[0,0],duo:S.players==="duo",miss:[],phase:"count",left:3,paused:false,m:[0,0],e:[0,0]};
-  show("game"); $("q").textContent=t("title"); $("fb").textContent=""; $("tick").style.transform="scaleX(1)"; resetZones(); hud(); beep([440]);
+  show("game"); $("q").textContent=t("title"); $("fb").textContent=""; $("tick").style.transform="scaleX(1)"; resetZones(); hud(); muStep=0; musicOn(); play("count");
   last=performance.now(); cancelAnimationFrame(raf); raf=requestAnimationFrame(loop);
 }
-function resetZones(){ for(const z of [$("zT"),$("zF")]) z.classList.remove("right","dim"); G.m=[0,0]; meters() }
-function meters(){ [$("zT"),$("zF")].forEach((z,i)=>z.firstElementChild.style.clipPath=`inset(${100-G.m[i]*100}% 0 0)`) }
+function resetZones(){ for(const z of [$("zT"),$("zF")]) z.classList.remove("right","dim"); $("arena").classList.remove("pick"); G.m=[0,0]; meters() }
+function meters(){ [$("zT"),$("zF")].forEach((z,i)=>{ const s=z.firstElementChild; s.style.height=G.m[i]*100+"%"; s.classList.toggle("off",G.m[i]<=0) }) }
 function hud(){
   $("num").textContent=`${t("q")} ${Math.max(1,G.i+1)}/${G.list.length}`;
   $("s0").textContent=G.duo?`${t("team")} 1: ${G.score[0]}`:`${t("score")}: ${G.score[0]}`;
@@ -528,17 +587,18 @@ function hud(){
 }
 function next(){
   if(++G.i>=G.list.length) return finish();
-  G.phase="ask"; G.left=S.time; G.grace=1.5; resetZones();
+  play(G.i?"ask":"go"); G.phase="ask"; G.left=S.time; G.grace=1.5; resetZones();
   $("q").textContent=text(G.list[G.i]); $("fb").textContent=G.duo?`${t("team")} ${G.i%2+1}`:""; hud();
 }
 function answer(v){
   if(!G||G.paused||G.phase!=="ask") return;
   const q=G.list[G.i], ok=v===q.a; G.phase="show"; G.left=4;
   if(ok) G.score[G.duo?G.i%2:0]++; else G.miss.push(q);
-  G.m=[v===true?1:0,v===false?1:0]; meters();
+  const full=v!==null&&G.m[v?0:1]>=1;
+  scanTone(0,false); $("arena").classList.add("pick"); G.m=[v===true?1:0,v===false?1:0]; meters(); if(v!==null&&!full) play("scan");
   const [r,w]=q.a?["zT","zF"]:["zF","zT"]; $(r).classList.add("right"); $(w).classList.add("dim");
   $("fb").textContent=(v===null?t("late"):t(ok?"good":"bad"))+(ok?"":` ${t("ans")} ${t(q.a?"yes":"no")}`);
-  beep(ok?[523,659,784]:[294,220]); if(ok) burst(50); hud();
+  play(v===null?"late":ok?"good":"bad",v===null||full?0:.4); if(ok) burst(50); hud();
 }
 let last=0;
 function loop(now){
@@ -549,24 +609,25 @@ function loop(now){
   const was=Math.ceil(G.left); G.left-=dt;
   if(G.phase==="count"){
     if(G.left<=0) return next();
-    if(Math.ceil(G.left)!==was){ hud(); beep([440]) }
+    if(Math.ceil(G.left)!==was){ hud(); play("count") }
     return;
   }
   if(G.phase==="show"){ if(G.left<=0) next(); return }
   $("tick").style.transform=`scaleX(${Math.max(0,G.left/S.time)})`;
   G.grace-=dt;
+  if(G.left>0&&G.left<=5&&Math.ceil(G.left)!==was) play("tick");
   if(stream){
     if(now-lastSample>80){ G.e=motion(); lastSample=now }
     const need=.13-S.sens*.011, [l,r]=G.e;                            // kepekaan 1..10
     const hit = G.grace>0 ? -1 : l>need&&l>r*1.6 ? 0 : r>need&&r>l*1.6 ? 1 : -1;
     for(const k of [0,1]) G.m[k]=Math.max(0,Math.min(1,G.m[k]+(k===hit?dt/1.1:-dt*.5)));
-    meters();
+    meters(); scanTone(Math.max(...G.m),hit>=0);
     if(G.m[0]>=1) return answer(true);
     if(G.m[1]>=1) return answer(false);
   }
   if(G.left<=0) answer(null);
 }
-function stop(){ cancelAnimationFrame(raf); closeCam(); window.speechSynthesis?.cancel(); G=null }
+function stop(){ musicOff(); scanTone(0,false); cancelAnimationFrame(raf); closeCam(); window.speechSynthesis?.cancel(); G=null }
 function finish(){
   const g=G, [a,b]=g.score, box=$("eScore"); stop(); show("end"); box.replaceChildren();
   $("eTitle").textContent = !g.duo?t("result"): a===b?t("tie"):`${t("win")} ${t("team")} ${a>b?1:2}`;
@@ -580,9 +641,9 @@ function finish(){
     const li=document.createElement("li"), s=document.createElement("bdi"), k=document.createElement("b");
     s.textContent=text(q); k.textContent=t(q.a?"yes":"no"); if(!q.a) k.className="n"; li.append(s," ",k); return li;
   }));
-  beep([523,659,784,1047]); scrollTo(0,0); burst(110);
+  play("end"); scrollTo(0,0); burst(110);
 }
-function togglePause(){ if(!G) return; G.paused=!G.paused; prev=null; G.e=[0,0]; hud() }
+function togglePause(){ if(!G) return; G.paused=!G.paused; if(G.paused){ musicOff(); scanTone(0,false) } else musicOn(); prev=null; G.e=[0,0]; hud() }
 
 $("start").onclick=()=>start(); $("again").onclick=()=>start();
 $("camRetry").onclick=()=>{ $("camDlg").close(); start() };
@@ -591,6 +652,9 @@ $("back").onclick=()=>show("setup");
 $("quit").onclick=()=>{ stop(); if(document.fullscreenElement) document.exitFullscreen(); show("setup") };
 $("zT").onclick=()=>answer(true); $("zF").onclick=()=>answer(false);
 $("pause").onclick=togglePause; $("read").onclick=speak;
+$("music").onclick=()=>{ S.quiet=!S.quiet; save(); $("music").textContent=t(S.quiet?"musicOff":"musicOn"); if(S.quiet) musicOff(); else if(G&&!G.paused) musicOn() };
+document.addEventListener("click",e=>{ if(e.target.closest("button:not(.zone),.chips input")) play("click") });
+document.addEventListener("visibilitychange",()=>{ if(document.hidden){ musicOff(); scanTone(0,false) } else if(G&&!G.paused) musicOn() });
 $("mute").onclick=()=>{ S.mute=!S.mute; save(); $("mute").textContent=t(S.mute?"soundOff":"soundOn") };
 $("full").onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>{});
 addEventListener("keydown",e=>{
